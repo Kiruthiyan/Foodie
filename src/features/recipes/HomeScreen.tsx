@@ -207,7 +207,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
                       style={styles.featuredImage}
                       resizeMode="cover"
                     />
-                    <View style={styles.featuredBottomScrim} />
+                    <View style={styles.featuredScrimLayer1} />
+                    <View style={styles.featuredScrimLayer2} />
+                    <View style={styles.featuredScrimLayer3} />
 
                     <View style={styles.featuredTopRow}>
                       <View style={[styles.featuredBadge, { backgroundColor: colors.primary }]}>
@@ -367,7 +369,7 @@ const styles = StyleSheet.create({
   listContent: {
     paddingHorizontal: 20,
     paddingTop: spacing.xs,
-    paddingBottom: 24,
+    paddingBottom: 28,
   },
   columnWrapper: {
     justifyContent: 'space-between',
@@ -388,13 +390,29 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  featuredBottomScrim: {
+  featuredScrimLayer1: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
-    height: 92,
-    backgroundColor: 'rgba(18, 16, 14, 0.72)',
+    height: 112,
+    backgroundColor: 'rgba(18, 16, 14, 0.14)',
+  },
+  featuredScrimLayer2: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 84,
+    backgroundColor: 'rgba(18, 16, 14, 0.28)',
+  },
+  featuredScrimLayer3: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 56,
+    backgroundColor: 'rgba(18, 16, 14, 0.42)',
   },
   featuredTopRow: {
     position: 'absolute',

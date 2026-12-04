@@ -13,7 +13,7 @@ import {
   ImageBackground,
   useWindowDimensions,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { FoodieLogo } from '../../components/FoodieHeader';
 import { authService } from './authService';
@@ -39,6 +39,7 @@ interface RegisterScreenProps {
 export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
   const { colors } = useTheme();
   const { height: screenHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -100,7 +101,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
     }
   };
 
-  const heroHeight = Math.min(Math.max(screenHeight * 0.2, 130), 180);
+  const heroHeight = Math.min(Math.max(screenHeight * 0.17, 115), 155);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -142,13 +143,18 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
           </ImageBackground>
 
           {/* Bottom Sheet */}
-          <View style={[styles.bottomSheet, { backgroundColor: colors.background }]}>
+          <View
+            style={[
+              styles.bottomSheet,
+              {
+                backgroundColor: colors.background,
+                paddingBottom: Math.max(insets.bottom, 16) + spacing.md,
+              },
+            ]}
+          >
             <Text style={[styles.screenTitle, { color: colors.textPrimary }]}>Create account</Text>
-            <Text style={[styles.screenSubtitle, { color: colors.textSecondary }]}>
-              Test account registration against DummyJSON.
-            </Text>
 
-            {/* Clear Simulated Registration Notice */}
+            {/* Short Simulated Registration Notice */}
             <View
               style={[
                 styles.infoBanner,
@@ -160,12 +166,12 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
             >
               <Feather
                 name="info"
-                size={16}
+                size={15}
                 color={colors.accentAmber}
                 style={{ marginRight: 8, marginTop: 1 }}
               />
               <Text style={[styles.infoBannerText, { color: colors.textPrimary }]}>
-                Demo notice: DummyJSON simulates registration and does not permanently store new accounts. Use demo credentials on the login screen to sign in.
+                Demo mode: DummyJSON simulates registration without saving accounts. Use a demo account to sign in.
               </Text>
             </View>
 
@@ -520,23 +526,17 @@ const styles = StyleSheet.create({
   },
   bottomSheet: {
     flex: 1,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    marginTop: -24,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    marginTop: -20,
     paddingHorizontal: 20,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xxl,
+    paddingTop: spacing.lg,
   },
   screenTitle: {
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: '700',
-    letterSpacing: -0.4,
-    marginBottom: 4,
-  },
-  screenSubtitle: {
-    fontSize: 14,
-    marginBottom: spacing.md,
-    lineHeight: 20,
+    letterSpacing: -0.3,
+    marginBottom: spacing.sm,
   },
   infoBanner: {
     flexDirection: 'row',
@@ -628,7 +628,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingBottom: spacing.md,
   },
   alreadyHaveText: {
     fontSize: 14,

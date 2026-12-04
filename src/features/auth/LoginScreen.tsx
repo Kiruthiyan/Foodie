@@ -12,7 +12,7 @@ import {
   ImageBackground,
   useWindowDimensions,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { loginUser, clearAuthError } from './authSlice';
@@ -35,10 +35,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
   const { isLoading, error } = useAppSelector((state) => state.auth);
   const { colors } = useTheme();
   const { height: screenHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
 
   const [username, setUsername] = useState('emilys');
   const [password, setPassword] = useState('emilyspass');
   const [showPassword, setShowPassword] = useState(false);
+  const [showDemoAccounts, setShowDemoAccounts] = useState(false);
 
   const [touched, setTouched] = useState({ username: false, password: false });
   const [submitted, setSubmitted] = useState(false);
@@ -66,7 +68,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
     dispatch(clearAuthError());
   };
 
-  const heroHeight = Math.min(Math.max(screenHeight * 0.24, 150), 215);
+  const heroHeight = Math.min(Math.max(screenHeight * 0.2, 128), 180);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -101,6 +103,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
               styles.bottomSheet,
               {
                 backgroundColor: colors.background,
+                paddingBottom: Math.max(insets.bottom, 16) + spacing.md,
               },
             ]}
           >
@@ -271,80 +274,98 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
               )}
             </TouchableOpacity>
 
-            {/* Compact Demo Account Chips */}
+            {/* Compact Expandable Demo Accounts */}
             <View style={styles.demoSection}>
-              <Text style={[styles.demoLabel, { color: colors.textMuted }]}>Quick demo accounts</Text>
-              <View style={styles.demoChipsRow}>
-                <TouchableOpacity
-                  style={[
-                    styles.demoChip,
-                    {
-                      backgroundColor:
-                        username === 'emilys' ? colors.primarySoft : colors.surface,
-                      borderColor:
-                        username === 'emilys' ? colors.primaryBorder : colors.border,
-                    },
-                  ]}
-                  onPress={() => handleSelectDemo('emilys', 'emilyspass')}
-                  activeOpacity={0.8}
-                  accessibilityRole="button"
-                  accessibilityLabel="Use Emily demo account emilys"
-                >
-                  <Feather
-                    name="user-check"
-                    size={14}
-                    color={username === 'emilys' ? colors.primaryAccent : colors.textSecondary}
-                    style={{ marginRight: 6 }}
-                  />
-                  <Text
+              <TouchableOpacity
+                style={styles.demoToggleRow}
+                onPress={() => setShowDemoAccounts((prev) => !prev)}
+                activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: showDemoAccounts }}
+                accessibilityLabel="Toggle demo accounts"
+              >
+                <Text style={[styles.demoLabel, { color: colors.textSecondary }]}>
+                  Demo accounts
+                </Text>
+                <Feather
+                  name={showDemoAccounts ? 'chevron-up' : 'chevron-down'}
+                  size={15}
+                  color={colors.textSecondary}
+                />
+              </TouchableOpacity>
+              {showDemoAccounts && (
+                <View style={styles.demoChipsRow}>
+                  <TouchableOpacity
                     style={[
-                      styles.demoChipText,
+                      styles.demoChip,
                       {
-                        color:
-                          username === 'emilys' ? colors.primaryAccent : colors.textSecondary,
+                        backgroundColor:
+                          username === 'emilys' ? colors.primarySoft : colors.surface,
+                        borderColor:
+                          username === 'emilys' ? colors.primaryBorder : colors.border,
                       },
                     ]}
+                    onPress={() => handleSelectDemo('emilys', 'emilyspass')}
+                    activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel="Use Emily demo account emilys"
                   >
-                    emilys
-                  </Text>
-                </TouchableOpacity>
+                    <Feather
+                      name="user-check"
+                      size={14}
+                      color={username === 'emilys' ? colors.primaryAccent : colors.textSecondary}
+                      style={{ marginRight: 6 }}
+                    />
+                    <Text
+                      style={[
+                        styles.demoChipText,
+                        {
+                          color:
+                            username === 'emilys' ? colors.primaryAccent : colors.textSecondary,
+                        },
+                      ]}
+                    >
+                      emilys
+                    </Text>
+                  </TouchableOpacity>
 
-                <TouchableOpacity
-                  style={[
-                    styles.demoChip,
-                    {
-                      backgroundColor:
-                        username === 'michaelw' ? colors.primarySoft : colors.surface,
-                      borderColor:
-                        username === 'michaelw' ? colors.primaryBorder : colors.border,
-                    },
-                  ]}
-                  onPress={() => handleSelectDemo('michaelw', 'michaelwpass')}
-                  activeOpacity={0.8}
-                  accessibilityRole="button"
-                  accessibilityLabel="Use Michael demo account michaelw"
-                >
-                  <Feather
-                    name="user-check"
-                    size={14}
-                    color={
-                      username === 'michaelw' ? colors.primaryAccent : colors.textSecondary
-                    }
-                    style={{ marginRight: 6 }}
-                  />
-                  <Text
+                  <TouchableOpacity
                     style={[
-                      styles.demoChipText,
+                      styles.demoChip,
                       {
-                        color:
-                          username === 'michaelw' ? colors.primaryAccent : colors.textSecondary,
+                        backgroundColor:
+                          username === 'michaelw' ? colors.primarySoft : colors.surface,
+                        borderColor:
+                          username === 'michaelw' ? colors.primaryBorder : colors.border,
                       },
                     ]}
+                    onPress={() => handleSelectDemo('michaelw', 'michaelwpass')}
+                    activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel="Use Michael demo account michaelw"
                   >
-                    michaelw
-                  </Text>
-                </TouchableOpacity>
-              </View>
+                    <Feather
+                      name="user-check"
+                      size={14}
+                      color={
+                        username === 'michaelw' ? colors.primaryAccent : colors.textSecondary
+                      }
+                      style={{ marginRight: 6 }}
+                    />
+                    <Text
+                      style={[
+                        styles.demoChipText,
+                        {
+                          color:
+                            username === 'michaelw' ? colors.primaryAccent : colors.textSecondary,
+                        },
+                      ]}
+                    >
+                      michaelw
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
             </View>
 
             {/* Register Footer */}
@@ -399,23 +420,22 @@ const styles = StyleSheet.create({
   },
   bottomSheet: {
     flex: 1,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    marginTop: -24,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xxl,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    marginTop: -20,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
   },
   welcomeTitle: {
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: '700',
-    letterSpacing: -0.4,
+    letterSpacing: -0.3,
     marginBottom: 4,
   },
   welcomeSubtitle: {
     fontSize: 14,
     lineHeight: 20,
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
   },
   errorBanner: {
     flexDirection: 'row',
@@ -492,16 +512,25 @@ const styles = StyleSheet.create({
   },
   demoSection: {
     alignItems: 'center',
-    marginBottom: spacing.md,
+    marginBottom: spacing.xs,
+  },
+  demoToggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: layout.minTouchTarget,
+    paddingHorizontal: spacing.sm,
+    gap: 6,
   },
   demoLabel: {
-    fontSize: 12,
-    fontWeight: '500',
-    marginBottom: spacing.xs,
+    fontSize: 13,
+    fontWeight: '600',
   },
   demoChipsRow: {
     flexDirection: 'row',
     gap: spacing.sm,
+    marginTop: 4,
+    marginBottom: spacing.xs,
   },
   demoChip: {
     flexDirection: 'row',

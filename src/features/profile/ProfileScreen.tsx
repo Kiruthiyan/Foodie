@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -23,6 +23,7 @@ export const ProfileScreen: React.FC = () => {
   const { user } = useAppSelector((state) => state.auth);
   const favourites = useAppSelector((state) => state.favourites.items);
   const { colors, isDark, toggleTheme } = useTheme();
+  const [avatarError, setAvatarError] = useState(false);
 
   const handleLogout = () => {
     Alert.alert(
@@ -49,13 +50,13 @@ export const ProfileScreen: React.FC = () => {
       style={[styles.safeArea, { backgroundColor: colors.background }]}
       edges={['top', 'left', 'right']}
     >
-      <FoodieHeader subtitle="ACCOUNT" title="Profile" />
+      <FoodieHeader title="Profile" />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* User Profile Card */}
+        {/* Compact User Profile Card */}
         <View
           style={[
             styles.profileCard,
@@ -66,10 +67,11 @@ export const ProfileScreen: React.FC = () => {
           ]}
         >
           <View style={styles.avatarContainer}>
-            {user?.image ? (
+            {user?.image && !avatarError ? (
               <Image
                 source={{ uri: user.image }}
                 style={[styles.avatarImage, { borderColor: colors.primaryBorder }]}
+                onError={() => setAvatarError(true)}
               />
             ) : (
               <View
@@ -88,17 +90,21 @@ export const ProfileScreen: React.FC = () => {
             )}
           </View>
 
-          <Text style={[styles.userName, { color: colors.textPrimary }]}>
-            {user ? `${user.firstName} ${user.lastName}` : 'Foodie Member'}
-          </Text>
-          {user?.username ? (
-            <Text style={[styles.userUsername, { color: colors.primaryAccent }]}>
-              @{user.username}
+          <View style={styles.profileInfo}>
+            <Text style={[styles.userName, { color: colors.textPrimary }]} numberOfLines={1}>
+              {user ? `${user.firstName} ${user.lastName}` : 'Foodie Member'}
             </Text>
-          ) : null}
-          {user?.email ? (
-            <Text style={[styles.userEmail, { color: colors.textSecondary }]}>{user.email}</Text>
-          ) : null}
+            {user?.username ? (
+              <Text style={[styles.userUsername, { color: colors.primaryAccent }]} numberOfLines={1}>
+                @{user.username}
+              </Text>
+            ) : null}
+            {user?.email ? (
+              <Text style={[styles.userEmail, { color: colors.textSecondary }]} numberOfLines={1}>
+                {user.email}
+              </Text>
+            ) : null}
+          </View>
         </View>
 
         {/* Saved Recipes Summary */}
@@ -125,42 +131,39 @@ export const ProfileScreen: React.FC = () => {
           </Text>
         </View>
 
-        {/* Appearance Settings */}
-        <View style={styles.sectionGroup}>
-          <Text style={[styles.groupHeading, { color: colors.textMuted }]}>Appearance</Text>
-          <View
-            style={[
-              styles.groupCard,
-              {
-                backgroundColor: colors.surface,
-                borderColor: colors.surfaceBorder,
-              },
-            ]}
-          >
-            <View style={styles.groupItem}>
-              <View style={[styles.itemIconBox, { backgroundColor: colors.backgroundSecondary }]}>
-                <Feather
-                  name={isDark ? 'moon' : 'sun'}
-                  size={18}
-                  color={colors.primaryAccent}
-                />
-              </View>
-              <View style={styles.itemContent}>
-                <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>Dark Mode</Text>
-                <Text style={[styles.itemDescription, { color: colors.textSecondary }]}>
-                  {isDark ? 'Dark mode enabled' : 'Light mode enabled'}
-                </Text>
-              </View>
-              <Switch
-                value={isDark}
-                onValueChange={toggleTheme}
-                trackColor={{ false: colors.border, true: colors.primary }}
-                thumbColor="#FFFFFF"
-                accessibilityRole="switch"
-                accessibilityLabel="Toggle dark mode"
-                accessibilityState={{ checked: isDark }}
+        {/* Dark Mode Setting */}
+        <View
+          style={[
+            styles.groupCard,
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.surfaceBorder,
+            },
+          ]}
+        >
+          <View style={styles.groupItem}>
+            <View style={[styles.itemIconBox, { backgroundColor: colors.backgroundSecondary }]}>
+              <Feather
+                name={isDark ? 'moon' : 'sun'}
+                size={18}
+                color={colors.primaryAccent}
               />
             </View>
+            <View style={styles.itemContent}>
+              <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>Dark Mode</Text>
+              <Text style={[styles.itemDescription, { color: colors.textSecondary }]}>
+                {isDark ? 'Dark mode enabled' : 'Light mode enabled'}
+              </Text>
+            </View>
+            <Switch
+              value={isDark}
+              onValueChange={toggleTheme}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor={colors.textInverse}
+              accessibilityRole="switch"
+              accessibilityLabel="Toggle dark mode"
+              accessibilityState={{ checked: isDark }}
+            />
           </View>
         </View>
 
@@ -204,46 +207,49 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   profileCard: {
+    flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 16,
     borderWidth: 1,
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.md,
+    padding: spacing.md,
   },
   avatarContainer: {
-    marginBottom: spacing.xs,
+    marginRight: spacing.md,
   },
   avatarImage: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     borderWidth: 2,
   },
   avatarFallback: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarInitial: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: '700',
+  },
+  profileInfo: {
+    flex: 1,
   },
   userName: {
-    fontSize: 21,
+    fontSize: 19,
     fontWeight: '700',
-    letterSpacing: -0.3,
+    letterSpacing: -0.2,
   },
   userUsername: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '600',
     marginTop: 2,
   },
   userEmail: {
     fontSize: 13,
-    marginTop: 4,
+    marginTop: 2,
   },
   summaryCard: {
     flexDirection: 'row',

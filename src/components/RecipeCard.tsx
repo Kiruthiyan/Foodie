@@ -260,35 +260,37 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
         </View>
 
         <View style={styles.content}>
-          <View style={styles.tagRow}>
-            {category ? (
-              <View
-                style={[
-                  styles.categoryTag,
-                  {
-                    backgroundColor: colors.accentGreenBg,
-                    borderColor: colors.accentGreenBorder,
-                  },
-                ]}
-              >
-                <Text
-                  style={[styles.categoryTagText, { color: colors.accentGreenDark }]}
-                  numberOfLines={1}
-                >
-                  {category}
-                </Text>
-              </View>
-            ) : null}
-            {area ? (
-              <Text style={[styles.areaText, { color: colors.textSecondary }]} numberOfLines={1}>
-                {area}
-              </Text>
-            ) : null}
-          </View>
-
           <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={2}>
             {title}
           </Text>
+
+          {(category || area) ? (
+            <View style={styles.tagRow}>
+              {category ? (
+                <View
+                  style={[
+                    styles.categoryTag,
+                    {
+                      backgroundColor: colors.accentGreenBg,
+                      borderColor: colors.accentGreenBorder,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[styles.categoryTagText, { color: colors.accentGreenDark }]}
+                    numberOfLines={1}
+                  >
+                    {category}
+                  </Text>
+                </View>
+              ) : null}
+              {area ? (
+                <Text style={[styles.areaText, { color: colors.textSecondary }]} numberOfLines={1}>
+                  {area}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
         </View>
       </Pressable>
     </Animated.View>
@@ -308,7 +310,7 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     width: '100%',
-    aspectRatio: 4 / 4.2,
+    aspectRatio: 4 / 3.4,
     position: 'relative',
   },
   image: {
@@ -364,13 +366,13 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
   },
   content: {
-    padding: 12,
+    padding: 10,
   },
   tagRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginBottom: 6,
+    marginTop: 6,
     flexWrap: 'wrap',
   },
   categoryTag: {
