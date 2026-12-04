@@ -31,7 +31,7 @@ import { CategoryChips } from '../../components/CategoryChips';
 import { RecipeSkeletonGrid, ErrorState, EmptyState } from '../../components/States';
 import { RootStackParamList, MainTabParamList } from '../../navigation/types';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing, layout } from '../../theme/spacing';
+import { spacing } from '../../theme/spacing';
 
 type HomeScreenNavigationProp = CompositeNavigationProp<
   BottomTabNavigationProp<MainTabParamList, 'HomeTab'>,
@@ -226,7 +226,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
                         },
                       ]}
                     >
-                      {meals.length} {meals.length === 1 ? 'dish' : 'dishes'}
+                      {gridMeals.length} {gridMeals.length === 1 ? 'dish' : 'dishes'}
                     </Text>
                   </View>
                 )}
@@ -269,9 +269,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginHorizontal: 20,
-    marginVertical: spacing.xs,
+    marginTop: 4,
+    marginBottom: 4,
     paddingHorizontal: spacing.md,
-    minHeight: layout.minTouchTarget,
+    minHeight: 46,
     borderWidth: 1,
     borderRadius: 14,
   },
@@ -284,7 +285,7 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingHorizontal: 20,
-    paddingTop: spacing.xs,
+    paddingTop: 4,
     paddingBottom: 28,
   },
   columnWrapper: {

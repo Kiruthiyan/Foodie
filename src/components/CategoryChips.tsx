@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, Text, TouchableOpacity, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '../theme/ThemeContext';
-import { spacing, layout } from '../theme/spacing';
+import { layout } from '../theme/spacing';
 
 interface CategoryChipsProps {
   categories: { idCategory?: string; strCategory: string }[];
@@ -73,18 +73,18 @@ export const CategoryChips: React.FC<CategoryChipsProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginVertical: spacing.xs,
+    marginVertical: 2,
   },
   scrollContent: {
     paddingHorizontal: 20,
     gap: 8,
     alignItems: 'center',
-    paddingVertical: 4,
+    paddingVertical: 2,
   },
   chip: {
     flexDirection: 'row',
-    minHeight: 44,
-    paddingHorizontal: 16,
+    minHeight: 40,
+    paddingHorizontal: 14,
     borderRadius: layout.borderRadiusPill,
     borderWidth: 1,
     alignItems: 'center',

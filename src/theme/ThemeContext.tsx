@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
+import { Appearance } from 'react-native';
 import { DefaultTheme, DarkTheme, Theme as NavigationTheme } from '@react-navigation/native';
 import {
   lightColors,
@@ -36,6 +37,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     themeStorage.loadTheme().then((savedMode) => {
       if (active) {
         setMode(savedMode);
+        if (typeof Appearance.setColorScheme === 'function') {
+          Appearance.setColorScheme(savedMode);
+        }
         setIsThemeLoaded(true);
       }
     });
@@ -46,6 +50,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const setThemeMode = useCallback(async (nextMode: ThemeMode) => {
     setMode(nextMode);
+    if (typeof Appearance.setColorScheme === 'function') {
+      Appearance.setColorScheme(nextMode);
+    }
     await themeStorage.saveTheme(nextMode);
   }, []);
 

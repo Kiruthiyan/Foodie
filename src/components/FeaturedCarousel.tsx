@@ -47,6 +47,7 @@ export const FeaturedCarousel: React.FC<FeaturedCarouselProps> = ({
   const cardWidth = Math.max(windowWidth - 40, 260);
   const flatListRef = useRef<FlatList<MealSummary>>(null);
   const progressAnim = useRef(new Animated.Value(0)).current;
+  const heartScaleAnim = useRef(new Animated.Value(1)).current;
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -145,6 +146,35 @@ export const FeaturedCarousel: React.FC<FeaturedCarouselProps> = ({
     });
   };
 
+  const handleHeartPress = useCallback(
+    (meal: MealSummary) => {
+      if (!reduceMotion) {
+        Animated.sequence([
+          Animated.timing(heartScaleAnim, {
+            toValue: 1.22,
+            duration: 90,
+            useNativeDriver: true,
+          }),
+          Animated.timing(heartScaleAnim, {
+            toValue: 1,
+            duration: 90,
+            useNativeDriver: true,
+          }),
+        ]).start();
+      }
+      onToggleFavourite(meal);
+    },
+    [heartScaleAnim, onToggleFavourite, reduceMotion]
+  );
+
+  const gradientStops = useRef(
+    Array.from({ length: 24 }, (_, idx) => {
+      const ratio = idx / 23;
+      const alpha = Number((ratio * ratio * 0.68).toFixed(3));
+      return `rgba(18, 16, 14, ${alpha})`;
+    })
+  ).current;
+
   if (meals.length === 0) {
     return null;
   }
@@ -197,9 +227,11 @@ export const FeaturedCarousel: React.FC<FeaturedCarouselProps> = ({
                 style={styles.slideImage}
                 resizeMode="cover"
               />
-              <View style={styles.scrimLayer1} />
-              <View style={styles.scrimLayer2} />
-              <View style={styles.scrimLayer3} />
+              <View style={styles.gradientScrim} pointerEvents="none">
+                {gradientStops.map((bg, idx) => (
+                  <View key={idx} style={[styles.gradientStrip, { backgroundColor: bg }]} />
+                ))}
+              </View>
 
               <View style={styles.topRow}>
                 <View style={[styles.featuredBadge, { backgroundColor: colors.primary }]}>
@@ -208,45 +240,47 @@ export const FeaturedCarousel: React.FC<FeaturedCarouselProps> = ({
                   </Text>
                 </View>
 
-                <TouchableOpacity
-                  style={styles.heartTouchTarget}
-                  onPress={() => onToggleFavourite(item)}
-                  activeOpacity={0.8}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: isFav }}
-                  accessibilityLabel={
-                    isFav
-                      ? `Remove ${item.strMeal} from favourites`
-                      : `Add ${item.strMeal} to favourites`
-                  }
-                >
-                  <View
-                    style={[
-                      styles.heartCircle,
-                      {
-                        backgroundColor: isFav
-                          ? colors.primary
-                          : 'rgba(255, 255, 255, 0.94)',
-                      },
-                    ]}
+                <Animated.View style={{ transform: [{ scale: heartScaleAnim }] }}>
+                  <TouchableOpacity
+                    style={styles.heartTouchTarget}
+                    onPress={() => handleHeartPress(item)}
+                    activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isFav }}
+                    accessibilityLabel={
+                      isFav
+                        ? `Remove ${item.strMeal} from favourites`
+                        : `Add ${item.strMeal} to favourites`
+                    }
                   >
-                    <Feather
-                      name="heart"
-                      size={16}
-                      color={isFav ? colors.textInverse : '#1C1917'}
-                    />
-                    {isFav && (
-                      <View
-                        style={[
-                          styles.savedCheckBadge,
-                          { backgroundColor: colors.accentGreen },
-                        ]}
-                      >
-                        <Feather name="check" size={8} color={colors.textInverse} />
-                      </View>
-                    )}
-                  </View>
-                </TouchableOpacity>
+                    <View
+                      style={[
+                        styles.heartCircle,
+                        {
+                          backgroundColor: isFav
+                            ? colors.primary
+                            : 'rgba(255, 255, 255, 0.94)',
+                        },
+                      ]}
+                    >
+                      <Feather
+                        name="heart"
+                        size={16}
+                        color={isFav ? colors.textInverse : '#1C1917'}
+                      />
+                      {isFav && (
+                        <View
+                          style={[
+                            styles.savedCheckBadge,
+                            { backgroundColor: colors.accentGreen },
+                          ]}
+                        >
+                          <Feather name="check" size={8} color={colors.textInverse} />
+                        </View>
+                      )}
+                    </View>
+                  </TouchableOpacity>
+                </Animated.View>
               </View>
 
               <View style={styles.bottomContent}>
@@ -312,24 +346,28 @@ export const FeaturedCarousel: React.FC<FeaturedCarouselProps> = ({
           </View>
 
           <TouchableOpacity
-            style={[
-              styles.pauseButton,
-              {
-                backgroundColor: colors.surface,
-                borderColor: colors.border,
-              },
-            ]}
+            style={styles.pauseTouchTarget}
             onPress={() => setIsPaused((prev) => !prev)}
             activeOpacity={0.8}
             accessibilityRole="button"
             accessibilityState={{ selected: isPaused }}
             accessibilityLabel={isPaused ? 'Resume featured carousel' : 'Pause featured carousel'}
           >
-            <Feather
-              name={isPaused ? 'play' : 'pause'}
-              size={13}
-              color={colors.textPrimary}
-            />
+            <View
+              style={[
+                styles.pauseVisualPill,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              <Feather
+                name={isPaused ? 'play' : 'pause'}
+                size={12}
+                color={colors.textPrimary}
+              />
+            </View>
           </TouchableOpacity>
         </View>
       )}
@@ -339,10 +377,10 @@ export const FeaturedCarousel: React.FC<FeaturedCarouselProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: spacing.sm,
+    marginBottom: spacing.xs,
   },
   slideCard: {
-    height: 176,
+    height: 172,
     borderRadius: 16,
     overflow: 'hidden',
     position: 'relative',
@@ -352,29 +390,16 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  scrimLayer1: {
+  gradientScrim: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
     height: 112,
-    backgroundColor: 'rgba(18, 16, 14, 0.14)',
+    flexDirection: 'column',
   },
-  scrimLayer2: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 84,
-    backgroundColor: 'rgba(18, 16, 14, 0.28)',
-  },
-  scrimLayer3: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 56,
-    backgroundColor: 'rgba(18, 16, 14, 0.44)',
+  gradientStrip: {
+    flex: 1,
   },
   topRow: {
     position: 'absolute',
@@ -457,28 +482,39 @@ const styles = StyleSheet.create({
   controlsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 6,
+    justifyContent: 'center',
+    position: 'relative',
+    marginTop: 4,
+    minHeight: 40,
   },
   dotsRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
   },
   dotTouchTarget: {
     minHeight: 36,
-    minWidth: 24,
+    minWidth: 22,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 3,
   },
   dot: {
-    height: 7,
-    borderRadius: 4,
+    height: 6,
+    borderRadius: 3,
   },
-  pauseButton: {
-    minWidth: 44,
-    minHeight: 36,
-    borderRadius: 18,
+  pauseTouchTarget: {
+    position: 'absolute',
+    right: 0,
+    minWidth: layout.minTouchTarget,
+    minHeight: 40,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+  pauseVisualPill: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

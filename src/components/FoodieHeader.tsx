@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { useTheme } from '../theme/ThemeContext';
-import { spacing, layout } from '../theme/spacing';
+import { layout } from '../theme/spacing';
 
 interface FoodieLogoProps {
   size?: 'normal' | 'large';
@@ -188,15 +188,15 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   headerContainer: {
-    paddingHorizontal: 18,
-    paddingTop: spacing.xs,
-    paddingBottom: 4,
+    paddingHorizontal: 20,
+    paddingTop: 4,
+    paddingBottom: 2,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: 44,
+    minHeight: 40,
   },
   avatarButton: {
     minWidth: layout.minTouchTarget,
@@ -223,16 +223,16 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   titleSection: {
-    marginTop: 4,
+    marginTop: 2,
   },
   headerSubtitle: {
     fontSize: 11,
     letterSpacing: 0.7,
-    marginBottom: 2,
+    marginBottom: 1,
   },
   headerTitle: {
-    fontSize: 24,
-    lineHeight: 30,
+    fontSize: 23,
+    lineHeight: 28,
     fontWeight: '700',
   },
 });
