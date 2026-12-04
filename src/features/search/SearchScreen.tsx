@@ -1,9 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import {
-  View,
-  FlatList,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, FlatList, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
@@ -23,7 +19,7 @@ import { RecipeCard } from '../../components/RecipeCard';
 import { LoadingState, ErrorState, EmptyState } from '../../components/States';
 import { useDebounce } from '../../utils/debounce';
 import { RootStackParamList, MainTabParamList } from '../../navigation/types';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme/spacing';
 
 type SearchScreenNavigationProp = CompositeNavigationProp<
@@ -39,6 +35,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation }) => {
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
   const favourites = useAppSelector((state) => state.favourites.items);
+  const { colors } = useTheme();
 
   const [rawSearchQuery, setRawSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -49,19 +46,22 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation }) => {
   // Categories
   const { data: categories = [] } = useGetCategoriesQuery();
 
-  // Search by name API query
+  const hasCategoryFilter = selectedCategory !== 'All';
+
+  // Search by name API query (skipped when a specific category dataset is active)
   const {
     data: searchResults = [],
     isLoading: isSearchLoading,
+    isFetching: isSearchFetching,
     isError: isSearchError,
     refetch: refetchSearch,
-  } = useSearchRecipesByNameQuery(debouncedQuery);
+  } = useSearchRecipesByNameQuery(debouncedQuery, { skip: hasCategoryFilter });
 
   // Category filter API query
-  const hasCategoryFilter = selectedCategory !== 'All';
   const {
     data: categoryResults = [],
     isLoading: isCategoryLoading,
+    isFetching: isCategoryFetching,
     isError: isCategoryError,
     refetch: refetchCategory,
   } = useFilterByCategoryQuery(selectedCategory, { skip: !hasCategoryFilter });
@@ -69,8 +69,9 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation }) => {
   // Combined smart filtering: Name query AND category filter applied together
   const filteredMeals = useMemo(() => {
     if (hasCategoryFilter) {
-      if (debouncedQuery.trim().length > 0) {
-        const queryLower = debouncedQuery.toLowerCase().trim();
+      const trimmed = debouncedQuery.trim();
+      if (trimmed.length > 0) {
+        const queryLower = trimmed.toLowerCase();
         return categoryResults.filter((meal) =>
           meal.strMeal.toLowerCase().includes(queryLower)
         );
@@ -81,8 +82,10 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation }) => {
     return searchResults;
   }, [hasCategoryFilter, categoryResults, debouncedQuery, searchResults]);
 
-  const isLoading = (hasCategoryFilter ? isCategoryLoading : false) || isSearchLoading;
+  const isLoading = hasCategoryFilter ? isCategoryLoading : isSearchLoading;
+  const isFetching = hasCategoryFilter ? isCategoryFetching : isSearchFetching;
   const isError = hasCategoryFilter ? isCategoryError : isSearchError;
+  const isDebouncing = rawSearchQuery.trim() !== debouncedQuery.trim();
 
   const handleClearFilters = () => {
     setRawSearchQuery('');
@@ -107,14 +110,12 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation }) => {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      {/* Modern Header */}
-      <FoodieHeader
-        subtitle="DISCOVERY ENGINE"
-        title="Smart Search"
-      />
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: colors.background }]}
+      edges={['top', 'left', 'right']}
+    >
+      <FoodieHeader subtitle="SMART SEARCH" title="Find Recipes" />
 
-      {/* Modern Search Bar */}
       <SearchBar
         value={rawSearchQuery}
         onChangeText={setRawSearchQuery}
@@ -122,22 +123,41 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation }) => {
         placeholder="Search by recipe name..."
       />
 
-      {/* Category Chips with "All" and Selected Highlighting */}
       <CategoryChips
         categories={categories}
         selectedCategory={selectedCategory}
         onSelectCategory={(cat) => setSelectedCategory(cat)}
       />
 
+      {/* Status bar: result count & subtle searching indicator */}
+      {!isLoading && !isError && (
+        <View style={styles.statusRow}>
+          <Text style={[styles.statusText, { color: colors.textSecondary }]}>
+            {filteredMeals.length} {filteredMeals.length === 1 ? 'recipe' : 'recipes'}
+            {hasCategoryFilter ? ` in ${selectedCategory}` : ''}
+            {debouncedQuery.trim() ? ` matching "${debouncedQuery.trim()}"` : ''}
+          </Text>
+          {(isFetching || isDebouncing) && (
+            <View style={styles.fetchingPill}>
+              <ActivityIndicator size="small" color={colors.primaryAccent} />
+              <Text style={[styles.fetchingText, { color: colors.primaryAccent }]}>Updating</Text>
+            </View>
+          )}
+        </View>
+      )}
+
       {/* Results Content Area */}
       <View style={styles.content}>
         {isLoading ? (
-          <LoadingState message="Filtering culinary catalog..." />
+          <LoadingState message="Searching recipes..." />
         ) : isError ? (
           <ErrorState
             onRetry={() => {
-              if (hasCategoryFilter) refetchCategory();
-              refetchSearch();
+              if (hasCategoryFilter) {
+                refetchCategory();
+              } else {
+                refetchSearch();
+              }
             }}
           />
         ) : filteredMeals.length === 0 ? (
@@ -146,10 +166,10 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation }) => {
             title="No recipes found"
             message={
               rawSearchQuery.trim()
-                ? `No dishes matched "${rawSearchQuery}" in ${selectedCategory} category.`
-                : `No recipes found in ${selectedCategory} category.`
+                ? `No dishes matched "${rawSearchQuery.trim()}" in ${selectedCategory}.`
+                : `No recipes found in ${selectedCategory}.`
             }
-            actionLabel="Reset filters"
+            actionLabel="Clear filters"
             onAction={handleClearFilters}
           />
         ) : (
@@ -157,8 +177,11 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation }) => {
             data={filteredMeals}
             keyExtractor={(item) => item.idMeal}
             numColumns={1}
+            keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
+            removeClippedSubviews={true}
+            initialNumToRender={10}
             renderItem={({ item }) => {
               const isFav = favourites.some((f) => f.idMeal === item.idMeal);
               return (
@@ -166,7 +189,9 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation }) => {
                   id={item.idMeal}
                   title={item.strMeal}
                   thumbnail={item.strMealThumb}
-                  category={item.strCategory || (selectedCategory !== 'All' ? selectedCategory : undefined)}
+                  category={
+                    item.strCategory || (selectedCategory !== 'All' ? selectedCategory : undefined)
+                  }
                   area={item.strArea}
                   isFavourite={isFav}
                   horizontal={true}
@@ -185,14 +210,36 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation }) => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+  },
+  statusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingBottom: spacing.xs,
+    minHeight: 24,
+  },
+  statusText: {
+    fontSize: 12,
+    fontWeight: '500',
+    flex: 1,
+  },
+  fetchingPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginLeft: 8,
+  },
+  fetchingText: {
+    fontSize: 12,
+    fontWeight: '600',
   },
   content: {
     flex: 1,
   },
   listContent: {
     paddingHorizontal: 20,
-    paddingTop: spacing.sm,
-    paddingBottom: 100,
+    paddingTop: spacing.xs,
+    paddingBottom: 24,
   },
 });

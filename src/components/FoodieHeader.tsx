@@ -1,31 +1,50 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
-import { colors } from '../theme/colors';
-import { typography } from '../theme/typography';
+import { useTheme } from '../theme/ThemeContext';
 import { spacing, layout } from '../theme/spacing';
 
 interface FoodieLogoProps {
   size?: 'normal' | 'large';
   showTagline?: boolean;
+  onDarkBackground?: boolean;
 }
 
-export const FoodieLogo: React.FC<FoodieLogoProps> = ({ size = 'normal', showTagline = false }) => {
+export const FoodieLogo: React.FC<FoodieLogoProps> = ({
+  size = 'normal',
+  showTagline = false,
+  onDarkBackground = false,
+}) => {
+  const { colors } = useTheme();
   const isLarge = size === 'large';
+  const brandColor = onDarkBackground ? '#FFFFFF' : colors.primaryAccent;
+  const taglineColor = onDarkBackground ? 'rgba(255, 255, 255, 0.92)' : colors.textSecondary;
 
   return (
     <View style={styles.brandWrapper}>
       <View style={styles.logoRow}>
-        <Text style={[styles.brandText, isLarge && styles.brandTextLarge]}>Food</Text>
+        <Text style={[styles.brandText, isLarge && styles.brandTextLarge, { color: brandColor }]}>
+          Food
+        </Text>
         <View style={styles.iLetterWrapper}>
           <View style={[styles.leafBadge, isLarge && styles.leafBadgeLarge]}>
-            <View style={[styles.leafShape, isLarge && styles.leafShapeLarge]} />
+            <View
+              style={[
+                styles.leafShape,
+                isLarge && styles.leafShapeLarge,
+                { backgroundColor: colors.accentGreen },
+              ]}
+            />
           </View>
-          <Text style={[styles.brandText, isLarge && styles.brandTextLarge]}>i</Text>
+          <Text style={[styles.brandText, isLarge && styles.brandTextLarge, { color: brandColor }]}>
+            i
+          </Text>
         </View>
-        <Text style={[styles.brandText, isLarge && styles.brandTextLarge]}>e</Text>
+        <Text style={[styles.brandText, isLarge && styles.brandTextLarge, { color: brandColor }]}>
+          e
+        </Text>
       </View>
       {showTagline && (
-        <Text style={[styles.tagline, isLarge && styles.taglineLarge]}>
+        <Text style={[styles.tagline, isLarge && styles.taglineLarge, { color: taglineColor }]}>
           Cook something great today
         </Text>
       )}
@@ -50,8 +69,10 @@ export const FoodieHeader: React.FC<FoodieHeaderProps> = ({
   title,
   subtitle,
 }) => {
+  const { colors, typography } = useTheme();
+
   return (
-    <View style={styles.headerContainer}>
+    <View style={[styles.headerContainer, { backgroundColor: colors.background }]}>
       <View style={styles.topRow}>
         <FoodieLogo showTagline={false} />
         {showProfileAvatar && (
@@ -61,13 +82,31 @@ export const FoodieHeader: React.FC<FoodieHeaderProps> = ({
             activeOpacity={0.8}
             accessibilityRole="button"
             accessibilityLabel="Open user profile"
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
             {avatarUrl ? (
-              <Image source={{ uri: avatarUrl }} style={styles.avatarImage} />
+              <Image
+                source={{ uri: avatarUrl }}
+                style={[
+                  styles.avatarImage,
+                  {
+                    borderColor: colors.surfaceBorder,
+                    backgroundColor: colors.backgroundSecondary,
+                  },
+                ]}
+              />
             ) : (
-              <View style={styles.avatarFallback}>
-                <Text style={styles.avatarInitialText}>{userInitial}</Text>
+              <View
+                style={[
+                  styles.avatarFallback,
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.surfaceBorder,
+                  },
+                ]}
+              >
+                <Text style={[styles.avatarInitialText, { color: colors.primaryAccent }]}>
+                  {userInitial}
+                </Text>
               </View>
             )}
           </TouchableOpacity>
@@ -76,8 +115,16 @@ export const FoodieHeader: React.FC<FoodieHeaderProps> = ({
 
       {(title || subtitle) && (
         <View style={styles.titleSection}>
-          {subtitle && <Text style={styles.headerSubtitle}>{subtitle}</Text>}
-          {title && <Text style={styles.headerTitle}>{title}</Text>}
+          {subtitle && (
+            <Text style={[typography.captionBold, styles.headerSubtitle, { color: colors.textMuted }]}>
+              {subtitle}
+            </Text>
+          )}
+          {title && (
+            <Text style={[typography.h2, styles.headerTitle, { color: colors.textPrimary }]}>
+              {title}
+            </Text>
+          )}
         </View>
       )}
     </View>
@@ -93,15 +140,14 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
   },
   brandText: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '800',
-    color: colors.primary,
-    letterSpacing: -0.6,
+    letterSpacing: -0.5,
   },
   brandTextLarge: {
-    fontSize: 34,
-    lineHeight: 40,
-    letterSpacing: -0.8,
+    fontSize: 32,
+    lineHeight: 38,
+    letterSpacing: -0.7,
   },
   iLetterWrapper: {
     position: 'relative',
@@ -110,18 +156,17 @@ const styles = StyleSheet.create({
   },
   leafBadge: {
     position: 'absolute',
-    top: -5,
+    top: -4,
     right: -2,
     zIndex: 2,
   },
   leafBadgeLarge: {
-    top: -8,
+    top: -7,
     right: -4,
   },
   leafShape: {
     width: 8,
     height: 11,
-    backgroundColor: colors.accentGreen,
     borderTopLeftRadius: 8,
     borderBottomRightRadius: 8,
     transform: [{ rotate: '25deg' }],
@@ -134,8 +179,6 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '28deg' }],
   },
   tagline: {
-    ...typography.caption,
-    color: colors.textSecondary,
     fontSize: 12,
     marginTop: 2,
     fontWeight: '500',
@@ -146,9 +189,8 @@ const styles = StyleSheet.create({
   },
   headerContainer: {
     paddingHorizontal: 20,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.sm,
-    backgroundColor: colors.background,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xs,
   },
   topRow: {
     flexDirection: 'row',
@@ -157,8 +199,8 @@ const styles = StyleSheet.create({
     minHeight: layout.minTouchTarget,
   },
   avatarButton: {
-    width: layout.minTouchTarget,
-    height: layout.minTouchTarget,
+    minWidth: layout.minTouchTarget,
+    minHeight: layout.minTouchTarget,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -166,47 +208,31 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    borderWidth: 2,
-    borderColor: colors.surface,
-    backgroundColor: colors.backgroundSecondary,
+    borderWidth: 1.5,
   },
   avatarFallback: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: colors.surfaceBorder,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 2,
   },
   avatarInitialText: {
     fontSize: 15,
-    fontWeight: '800',
-    color: colors.primary,
+    fontWeight: '700',
   },
   titleSection: {
-    marginTop: spacing.sm,
+    marginTop: spacing.xs,
   },
   headerSubtitle: {
-    ...typography.captionBold,
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
     fontSize: 11,
+    letterSpacing: 0.7,
   },
   headerTitle: {
-    ...typography.h2,
-    fontSize: 24,
-    lineHeight: 30,
-    color: colors.textPrimary,
-    fontWeight: '800',
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: '700',
     marginTop: 2,
-    letterSpacing: -0.4,
   },
 });

@@ -1,55 +1,166 @@
-export const colors = {
-  // Primary (Tomato Red)
-  primary: '#E5412D',
-  primaryDark: '#C23420',
-  primarySoft: '#FDECE8', // tint bg, chips, icon bg
+export interface ThemeColors {
+  primary: string;
+  primaryAccent: string;
+  primaryDark: string;
+  primarySoft: string;
+  primaryLight: string;
+  primaryBorder: string;
+
+  background: string;
+  backgroundSecondary: string;
+  surface: string;
+  surfaceSubtle: string;
+  surfaceBorder: string;
+
+  textPrimary: string;
+  textSecondary: string;
+  textMuted: string;
+  textInverse: string;
+  textLink: string;
+
+  accentGreen: string;
+  accentGreenDark: string;
+  accentGreenBg: string;
+  accentGreenLight: string;
+  accentGreenBorder: string;
+
+  accentAmber: string;
+  accentAmberBg: string;
+  accentAmberLight: string;
+
+  danger: string;
+  dangerLight: string;
+  dangerBorder: string;
+  error: string;
+  errorLight: string;
+  errorBorder: string;
+  success: string;
+  successLight: string;
+
+  border: string;
+  borderLight: string;
+
+  tabBarBackground: string;
+  tabBarBorder: string;
+  tabActive: string;
+  tabInactive: string;
+  overlay: string;
+  skeleton: string;
+}
+
+export const lightColors: ThemeColors = {
+  // Primary (Tomato Red - WCAG AA >= 4.5:1 with white text)
+  primary: '#C83220',
+  primaryAccent: '#C83220',
+  primaryDark: '#A52718',
+  primarySoft: '#FDECE8',
   primaryLight: '#FDECE8',
-  primaryBorder: '#EDE6DC',
+  primaryBorder: '#F3D2CC',
 
-  // Background & Surfaces
-  background: '#FAF5EE', // warm cream
-  backgroundSecondary: '#F5EFE6',
-  surface: '#FFFFFF', // cards, inputs
+  // Background & Surfaces (Warm Cream)
+  background: '#FAF5EE',
+  backgroundSecondary: '#F2ECE2',
+  surface: '#FFFFFF',
   surfaceSubtle: '#FCFAF6',
-  surfaceBorder: '#EDE6DC',
+  surfaceBorder: '#E8DFD3',
 
-  // Text Scale
+  // Text Scale (WCAG AA >= 4.5:1)
   textPrimary: '#1C1917',
-  textSecondary: '#78716C',
-  textMuted: '#A8A29E',
+  textSecondary: '#57534E',
+  textMuted: '#78716C',
   textInverse: '#FFFFFF',
-  textLink: '#E5412D',
+  textLink: '#C83220',
 
-  // Accent & Semantic
+  // Accent & Semantic (Basil Green)
   accentGreen: '#2E7D32',
-  accentGreenDark: '#2E7D32',
+  accentGreenDark: '#1B5E20',
   accentGreenBg: '#E8F5E9',
   accentGreenLight: '#E8F5E9',
   accentGreenBorder: '#C8E6C9',
 
-  accentAmber: '#D97706',
+  accentAmber: '#B45309',
   accentAmberBg: '#FEF3C7',
   accentAmberLight: '#FEF3C7',
 
-  danger: '#D32F2F',
+  danger: '#C62828',
   dangerLight: '#FFEBEE',
   dangerBorder: '#FFCDD2',
-  error: '#D32F2F',
+  error: '#C62828',
   errorLight: '#FFEBEE',
   errorBorder: '#FFCDD2',
   success: '#2E7D32',
   successLight: '#E8F5E9',
 
   // Borders
-  border: '#EDE6DC',
-  borderLight: '#F5EFE6',
+  border: '#E8DFD3',
+  borderLight: '#F2ECE2',
 
   // Tab Navigation
   tabBarBackground: '#FFFFFF',
-  tabBarBorder: '#EDE6DC',
-  tabActive: '#E5412D',
-  tabInactive: '#78716C',
+  tabBarBorder: '#E8DFD3',
+  tabActive: '#C83220',
+  tabInactive: '#57534E',
+  overlay: 'rgba(20, 18, 16, 0.42)',
+  skeleton: '#EAE2D6',
 };
+
+export const darkColors: ThemeColors = {
+  // Primary (Tomato Red adapted for dark surfaces)
+  primary: '#D33828',
+  primaryAccent: '#F26B5B',
+  primaryDark: '#B72B1C',
+  primarySoft: '#3A1F1C',
+  primaryLight: '#3A1F1C',
+  primaryBorder: '#5C302B',
+
+  // Background & Surfaces (Warm Dark Espresso, not pure black)
+  background: '#141210',
+  backgroundSecondary: '#1E1B18',
+  surface: '#221F1C',
+  surfaceSubtle: '#2A2622',
+  surfaceBorder: '#38322C',
+
+  // Text Scale (WCAG AA >= 4.5:1)
+  textPrimary: '#F5F1EB',
+  textSecondary: '#C2BAB0',
+  textMuted: '#9A9187',
+  textInverse: '#FFFFFF',
+  textLink: '#F26B5B',
+
+  // Accent & Semantic (Basil Green adapted for dark surfaces)
+  accentGreen: '#66BB6A',
+  accentGreenDark: '#81C784',
+  accentGreenBg: '#1B3320',
+  accentGreenLight: '#1B3320',
+  accentGreenBorder: '#2E5935',
+
+  accentAmber: '#FBBF24',
+  accentAmberBg: '#3A2E14',
+  accentAmberLight: '#3A2E14',
+
+  danger: '#EF5350',
+  dangerLight: '#3B1B1B',
+  dangerBorder: '#6E2C2C',
+  error: '#F87171',
+  errorLight: '#3B1B1B',
+  errorBorder: '#6E2C2C',
+  success: '#66BB6A',
+  successLight: '#1B3320',
+
+  // Borders
+  border: '#38322C',
+  borderLight: '#2B2622',
+
+  // Tab Navigation
+  tabBarBackground: '#1E1B18',
+  tabBarBorder: '#38322C',
+  tabActive: '#F26B5B',
+  tabInactive: '#A8A096',
+  overlay: 'rgba(10, 9, 8, 0.55)',
+  skeleton: '#2E2A26',
+};
+
+export const colors = lightColors;
 
 export const spacing = {
   xxs: 4,
@@ -67,7 +178,7 @@ export const radius = {
   md: 12,
   input: 14,
   button: 14,
-  card: 20,
+  card: 18,
   pill: 999,
   sheet: 28,
 };
@@ -75,80 +186,80 @@ export const radius = {
 export const shadow = {
   soft: {
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
   },
   card: {
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.07,
+    shadowRadius: 10,
     elevation: 3,
   },
   tabBar: {
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.1,
-    shadowRadius: 16,
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
     elevation: 8,
   },
 };
 
-export const typography = {
+export const createTypography = (palette: ThemeColors) => ({
   h1: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: '700' as const,
-    lineHeight: 34,
-    color: colors.textPrimary,
-    letterSpacing: -0.5,
+    lineHeight: 32,
+    color: palette.textPrimary,
+    letterSpacing: -0.4,
   },
   h2: {
     fontSize: 20,
     fontWeight: '600' as const,
     lineHeight: 26,
-    color: colors.textPrimary,
-    letterSpacing: -0.3,
+    color: palette.textPrimary,
+    letterSpacing: -0.2,
   },
   h3: {
     fontSize: 17,
     fontWeight: '600' as const,
     lineHeight: 22,
-    color: colors.textPrimary,
+    color: palette.textPrimary,
   },
   body: {
     fontSize: 15,
     fontWeight: '400' as const,
     lineHeight: 22,
-    color: colors.textPrimary,
+    color: palette.textPrimary,
   },
   bodyBold: {
     fontSize: 15,
     fontWeight: '600' as const,
     lineHeight: 22,
-    color: colors.textPrimary,
+    color: palette.textPrimary,
   },
   bodyLarge: {
     fontSize: 16,
     fontWeight: '400' as const,
     lineHeight: 24,
-    color: colors.textPrimary,
+    color: palette.textPrimary,
   },
   caption: {
     fontSize: 12,
     fontWeight: '500' as const,
     lineHeight: 16,
-    color: colors.textSecondary,
-    letterSpacing: 0.8,
+    color: palette.textSecondary,
+    letterSpacing: 0.6,
     textTransform: 'uppercase' as const,
   },
   captionBold: {
     fontSize: 12,
     fontWeight: '700' as const,
     lineHeight: 16,
-    color: colors.textSecondary,
-    letterSpacing: 0.8,
+    color: palette.textSecondary,
+    letterSpacing: 0.6,
     textTransform: 'uppercase' as const,
   },
   button: {
@@ -160,13 +271,15 @@ export const typography = {
     fontSize: 11,
     fontWeight: '700' as const,
     lineHeight: 14,
-    letterSpacing: 0.5,
+    letterSpacing: 0.4,
     textTransform: 'uppercase' as const,
   },
-};
+});
+
+export const typography = createTypography(lightColors);
 
 export const theme = {
-  colors,
+  colors: lightColors,
   spacing,
   radius,
   shadow,

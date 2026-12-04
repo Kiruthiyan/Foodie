@@ -26,7 +26,10 @@ In compliance with the assignment regulations for IN3210, this document outlines
    - Setting up test scenarios for the Smart Search filter algorithm edge cases.
 
 3. **Theme & Token Architecture**:
-   - Structuring design token objects for colors (warm cream `#FFFDF9`, tomato red `#E53935`, basil green `#2E7D32`), spacing, and typography into a cohesive theme module.
+   - Structuring design token objects for light and dark themes (warm cream `#FAF5EE`, dark espresso `#141210`, tomato red `#C83220` / `#D33828`, basil green `#2E7D32` / `#66BB6A`), spacing, and typography into a cohesive `ThemeProvider` with `AsyncStorage` persistence.
+
+4. **UI/UX Audit & Accessibility Refinements**:
+   - Auditing screens against WCAG AA contrast, >=48dp touch targets, safe-area inset handling in bottom tabs, skeleton loading states, and step-by-step recipe instruction formatting.
 
 ---
 

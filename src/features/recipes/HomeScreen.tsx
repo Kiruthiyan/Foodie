@@ -27,11 +27,10 @@ import {
 import { FoodieHeader } from '../../components/FoodieHeader';
 import { RecipeCard } from '../../components/RecipeCard';
 import { CategoryChips } from '../../components/CategoryChips';
-import { LoadingState, ErrorState, EmptyState } from '../../components/States';
+import { RecipeSkeletonGrid, ErrorState, EmptyState } from '../../components/States';
 import { RootStackParamList, MainTabParamList } from '../../navigation/types';
-import { colors } from '../../theme/colors';
-import { typography } from '../../theme/typography';
-import { spacing } from '../../theme/spacing';
+import { useTheme } from '../../theme/ThemeContext';
+import { spacing, layout } from '../../theme/spacing';
 
 type HomeScreenNavigationProp = CompositeNavigationProp<
   BottomTabNavigationProp<MainTabParamList, 'HomeTab'>,
@@ -46,6 +45,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
   const { items: favourites, isInitialized } = useAppSelector((state) => state.favourites);
+  const { colors, typography } = useTheme();
 
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [refreshing, setRefreshing] = useState<boolean>(false);
@@ -58,9 +58,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   }, [user?.id, isInitialized, dispatch]);
 
   // Categories query
-  const {
-    data: categories = [],
-  } = useGetCategoriesQuery();
+  const { data: categories = [] } = useGetCategoriesQuery();
 
   // Recipe queries: If "All", search default (''); if category selected, filter by category
   const isCategoryFilter = selectedCategory !== 'All';
@@ -83,7 +81,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const isLoadingMeals = isCategoryFilter ? isLoadingCategory : isLoadingDefault;
   const isError = isCategoryFilter ? isErrorCategory : isErrorDefault;
 
-  const featuredMeal = (!isCategoryFilter && meals.length > 0) ? meals[0] : null;
+  const featuredMeal = !isCategoryFilter && meals.length > 0 ? meals[0] : null;
   const gridMeals = featuredMeal ? meals.slice(1) : meals;
 
   const onRefresh = async () => {
@@ -115,32 +113,50 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
 
   const userInitial = user?.firstName ? user.firstName.charAt(0).toUpperCase() : 'U';
   const userName = user?.firstName ? user.firstName : 'Foodie';
+  const isFeaturedFav = featuredMeal
+    ? favourites.some((f) => f.idMeal === featuredMeal.idMeal)
+    : false;
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      {/* Modern Header */}
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: colors.background }]}
+      edges={['top', 'left', 'right']}
+    >
       <FoodieHeader
         showProfileAvatar={true}
         avatarUrl={user?.image}
         userInitial={userInitial}
         onProfilePress={() => navigation.navigate('ProfileTab')}
-        subtitle="EXPLORE DELICIOUS RECIPES"
+        subtitle="EXPLORE RECIPES"
         title={`Hello, ${userName}`}
       />
 
-      {/* Modern Search Prompt Bar */}
+      {/* Search Prompt Bar */}
       <TouchableOpacity
-        style={styles.searchPromptButton}
+        style={[
+          styles.searchPromptButton,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.surfaceBorder,
+          },
+        ]}
         onPress={() => navigation.navigate('SearchTab')}
         activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel="Open Smart Search"
       >
         <Feather name="search" size={18} color={colors.textMuted} style={{ marginRight: 10 }} />
-        <Text style={styles.searchPromptText}>Search recipes, ingredients...</Text>
-        <View style={styles.searchBadge}>
-          <Feather name="sliders" size={12} color={colors.primary} style={{ marginRight: 4 }} />
-          <Text style={styles.searchBadgeText}>Smart</Text>
+        <Text style={[typography.body, styles.searchPromptText, { color: colors.textMuted }]}>
+          Search recipes by name or category...
+        </Text>
+        <View style={[styles.searchBadge, { backgroundColor: colors.primarySoft }]}>
+          <Feather
+            name="sliders"
+            size={12}
+            color={colors.primaryAccent}
+            style={{ marginRight: 4 }}
+          />
+          <Text style={[styles.searchBadgeText, { color: colors.primaryAccent }]}>Filter</Text>
         </View>
       </TouchableOpacity>
 
@@ -153,9 +169,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
 
       {/* Main Content Area */}
       <View style={styles.contentArea}>
-        {isLoadingMeals && !refreshing ? (
-          <LoadingState message="Discovering mouthwatering recipes..." />
-        ) : isError ? (
+        {isLoadingMeals && !refreshing && meals.length === 0 ? (
+          <RecipeSkeletonGrid count={4} />
+        ) : isError && meals.length === 0 ? (
           <ErrorState onRetry={onRefresh} />
         ) : meals.length === 0 ? (
           <EmptyState
@@ -173,62 +189,85 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
             columnWrapperStyle={styles.columnWrapper}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
+            removeClippedSubviews={true}
+            initialNumToRender={8}
             ListHeaderComponent={
               <View style={styles.listHeaderContainer}>
                 {featuredMeal && (
                   <TouchableOpacity
-                    style={styles.featuredCard}
-                    onPress={() => navigation.navigate('RecipeDetails', { recipeId: featuredMeal.idMeal })}
+                    style={[
+                      styles.featuredCard,
+                      {
+                        backgroundColor: colors.surface,
+                        borderColor: colors.border,
+                      },
+                    ]}
+                    onPress={() =>
+                      navigation.navigate('RecipeDetails', { recipeId: featuredMeal.idMeal })
+                    }
                     activeOpacity={0.92}
                     accessibilityRole="button"
-                    accessibilityLabel={`Featured: ${featuredMeal.strMeal}`}
+                    accessibilityLabel={`Featured recipe: ${featuredMeal.strMeal}`}
                   >
                     <Image
                       source={{ uri: featuredMeal.strMealThumb }}
                       style={styles.featuredImage}
                       resizeMode="cover"
                     />
-                    <View style={styles.featuredOverlay} />
+                    <View style={[styles.featuredOverlay, { backgroundColor: colors.overlay }]} />
 
-                    {/* Top Row: Chef Badge + Heart */}
                     <View style={styles.featuredTopRow}>
-                      <View style={styles.featuredBadge}>
-                        <Text style={styles.featuredBadgeText}>✨ CHEF&apos;S RECOMMENDATION</Text>
+                      <View style={[styles.featuredBadge, { backgroundColor: colors.primary }]}>
+                        <Text style={styles.featuredBadgeText}>FEATURED</Text>
                       </View>
                       <TouchableOpacity
-                        style={[
-                          styles.featuredHeartBtn,
-                          favourites.some((f) => f.idMeal === featuredMeal.idMeal) && styles.featuredHeartBtnActive,
-                        ]}
+                        style={styles.featuredHeartTouchTarget}
                         onPress={() => handleToggleFavourite(featuredMeal)}
                         activeOpacity={0.8}
                         accessibilityRole="button"
-                        accessibilityLabel="Save featured recipe"
-                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        accessibilityState={{ selected: isFeaturedFav }}
+                        accessibilityLabel={
+                          isFeaturedFav
+                            ? `Remove ${featuredMeal.strMeal} from favourites`
+                            : `Add ${featuredMeal.strMeal} to favourites`
+                        }
                       >
-                        <Feather
-                          name="heart"
-                          size={16}
-                          color={
-                            favourites.some((f) => f.idMeal === featuredMeal.idMeal)
-                              ? colors.primary
-                              : colors.textPrimary
-                          }
-                        />
+                        <View
+                          style={[
+                            styles.featuredHeartBtn,
+                            {
+                              backgroundColor: isFeaturedFav
+                                ? colors.primary
+                                : 'rgba(255, 255, 255, 0.94)',
+                            },
+                          ]}
+                        >
+                          <Feather
+                            name="heart"
+                            size={16}
+                            color={isFeaturedFav ? '#FFFFFF' : '#1C1917'}
+                          />
+                        </View>
                       </TouchableOpacity>
                     </View>
 
-                    {/* Bottom: Title & Metadata */}
                     <View style={styles.featuredBottom}>
                       <View style={styles.featuredTagsRow}>
-                        {featuredMeal.strCategory && (
-                          <View style={styles.featuredCategoryPill}>
-                            <Text style={styles.featuredCategoryText}>{featuredMeal.strCategory}</Text>
+                        {featuredMeal.strCategory ? (
+                          <View
+                            style={[
+                              styles.featuredCategoryPill,
+                              { backgroundColor: colors.accentGreen },
+                            ]}
+                          >
+                            <Text style={styles.featuredCategoryText}>
+                              {featuredMeal.strCategory}
+                            </Text>
                           </View>
-                        )}
-                        {featuredMeal.strArea && (
-                          <Text style={styles.featuredAreaText}>{featuredMeal.strArea} Cuisine</Text>
-                        )}
+                        ) : null}
+                        {featuredMeal.strArea ? (
+                          <Text style={styles.featuredAreaText}>{featuredMeal.strArea}</Text>
+                        ) : null}
                       </View>
                       <Text style={styles.featuredTitle} numberOfLines={2}>
                         {featuredMeal.strMeal}
@@ -237,12 +276,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
                   </TouchableOpacity>
                 )}
 
-                {/* Section Header */}
                 <View style={styles.sectionHeaderRow}>
-                  <Text style={styles.sectionTitle}>
+                  <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
                     {isCategoryFilter ? `${selectedCategory} Recipes` : 'Popular Recipes'}
                   </Text>
-                  <Text style={styles.sectionCountText}>
+                  <Text
+                    style={[
+                      styles.sectionCountText,
+                      {
+                        color: colors.textSecondary,
+                        backgroundColor: colors.surface,
+                        borderColor: colors.surfaceBorder,
+                      },
+                    ]}
+                  >
                     {meals.length} {meals.length === 1 ? 'dish' : 'dishes'}
                   </Text>
                 </View>
@@ -252,8 +299,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
               <RefreshControl
                 refreshing={refreshing}
                 onRefresh={onRefresh}
-                tintColor={colors.primary}
-                colors={[colors.primary]}
+                tintColor={colors.primaryAccent}
+                colors={[colors.primaryAccent]}
               />
             }
             renderItem={({ item }) => {
@@ -263,7 +310,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
                   id={item.idMeal}
                   title={item.strMeal}
                   thumbnail={item.strMealThumb}
-                  category={item.strCategory || (selectedCategory !== 'All' ? selectedCategory : undefined)}
+                  category={
+                    item.strCategory || (selectedCategory !== 'All' ? selectedCategory : undefined)
+                  }
                   area={item.strArea}
                   isFavourite={isFav}
                   onPress={() => navigation.navigate('RecipeDetails', { recipeId: item.idMeal })}
@@ -281,70 +330,54 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   searchPromptButton: {
     flexDirection: 'row',
     alignItems: 'center',
     marginHorizontal: 20,
     marginVertical: spacing.xs,
-    paddingHorizontal: spacing.lg,
-    minHeight: 48,
-    backgroundColor: colors.surface,
+    paddingHorizontal: spacing.md,
+    minHeight: layout.minTouchTarget,
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
     borderRadius: 14,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 5,
-    elevation: 1,
   },
   searchPromptText: {
     flex: 1,
-    ...typography.body,
-    color: colors.textMuted,
+    fontSize: 14,
   },
   searchBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.primarySoft,
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderRadius: 8,
   },
   searchBadgeText: {
-    ...typography.captionBold,
-    color: colors.primary,
     fontSize: 11,
+    fontWeight: '700',
   },
   contentArea: {
     flex: 1,
   },
   listContent: {
     paddingHorizontal: 20,
-    paddingTop: spacing.sm,
-    paddingBottom: 100,
+    paddingTop: spacing.xs,
+    paddingBottom: 24,
   },
   columnWrapper: {
     justifyContent: 'space-between',
   },
   listHeaderContainer: {
-    marginBottom: spacing.md,
+    marginBottom: spacing.sm,
   },
   featuredCard: {
     width: '100%',
-    height: 210,
-    borderRadius: 22,
+    height: 196,
+    borderRadius: 20,
     overflow: 'hidden',
     position: 'relative',
-    marginBottom: spacing.lg,
-    backgroundColor: colors.surface,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 4,
+    marginBottom: spacing.md,
+    borderWidth: 1,
   },
   featuredImage: {
     width: '100%',
@@ -356,44 +389,39 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0,0,0,0.38)',
   },
   featuredTopRow: {
     position: 'absolute',
-    top: 14,
-    left: 14,
-    right: 14,
+    top: 8,
+    left: 12,
+    right: 6,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   featuredBadge: {
-    backgroundColor: 'rgba(229, 65, 45, 0.95)',
     paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 12,
+    paddingVertical: 4,
+    borderRadius: 10,
   },
   featuredBadgeText: {
     color: '#FFFFFF',
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '700',
     letterSpacing: 0.6,
+  },
+  featuredHeartTouchTarget: {
+    minWidth: layout.minTouchTarget,
+    minHeight: layout.minTouchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   featuredHeartBtn: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  featuredHeartBtnActive: {
-    backgroundColor: '#FFFFFF',
   },
   featuredBottom: {
     position: 'absolute',
@@ -405,10 +433,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginBottom: 6,
+    marginBottom: 4,
   },
   featuredCategoryPill: {
-    backgroundColor: colors.accentGreen,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
@@ -420,16 +447,16 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   featuredAreaText: {
-    color: 'rgba(255, 255, 255, 0.9)',
-    fontSize: 11,
+    color: 'rgba(255, 255, 255, 0.92)',
+    fontSize: 12,
     fontWeight: '600',
   },
   featuredTitle: {
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: 19,
+    fontWeight: '700',
     color: '#FFFFFF',
-    lineHeight: 25,
-    letterSpacing: -0.3,
+    lineHeight: 24,
+    letterSpacing: -0.2,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -438,20 +465,17 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: colors.textPrimary,
-    letterSpacing: -0.3,
+    fontSize: 17,
+    fontWeight: '700',
+    letterSpacing: -0.2,
   },
   sectionCountText: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.textSecondary,
-    backgroundColor: colors.surface,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
+    overflow: 'hidden',
   },
 });

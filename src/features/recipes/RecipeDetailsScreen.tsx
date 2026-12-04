@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -16,8 +16,7 @@ import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { toggleFavouriteRecipe } from '../favourites/favouritesSlice';
 import { LoadingState, ErrorState, EmptyState } from '../../components/States';
 import { RootStackParamList } from '../../navigation/types';
-import { colors } from '../../theme/colors';
-import { typography } from '../../theme/typography';
+import { useTheme } from '../../theme/ThemeContext';
 import { spacing, layout } from '../../theme/spacing';
 
 type RecipeDetailsProps = NativeStackScreenProps<RootStackParamList, 'RecipeDetails'>;
@@ -27,6 +26,8 @@ export const RecipeDetailsScreen: React.FC<RecipeDetailsProps> = ({ route, navig
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
   const favourites = useAppSelector((state) => state.favourites.items);
+  const { colors, typography } = useTheme();
+  const [imageError, setImageError] = useState(false);
 
   // Independent fetch by ID
   const {
@@ -37,6 +38,14 @@ export const RecipeDetailsScreen: React.FC<RecipeDetailsProps> = ({ route, navig
   } = useGetRecipeByIdQuery(recipeId);
 
   const isFavourite = favourites.some((item) => item.idMeal === recipeId);
+
+  const instructionSteps = useMemo(() => {
+    if (!recipe?.instructions) return [];
+    return recipe.instructions
+      .split(/\r?\n+/)
+      .map((step) => step.trim())
+      .filter((step) => step.length > 0);
+  }, [recipe?.instructions]);
 
   const handleToggleFavourite = () => {
     if (recipe && user?.id) {
@@ -62,20 +71,51 @@ export const RecipeDetailsScreen: React.FC<RecipeDetailsProps> = ({ route, navig
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      {/* Header with back pill and "Recipe" title */}
-      <View style={styles.header}>
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: colors.background }]}
+      edges={['top', 'left', 'right', 'bottom']}
+    >
+      {/* Top Bar */}
+      <View style={[styles.header, { backgroundColor: colors.background }]}>
         <TouchableOpacity
-          style={styles.backPill}
+          style={[
+            styles.backPill,
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.surfaceBorder,
+            },
+          ]}
           onPress={() => navigation.goBack()}
           activeOpacity={0.75}
           accessibilityRole="button"
           accessibilityLabel="Back to recipes"
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
           <Feather name="arrow-left" size={18} color={colors.textPrimary} />
-          <Text style={styles.headerTitle}>Recipe</Text>
+          <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Back</Text>
         </TouchableOpacity>
+
+        {recipe ? (
+          <TouchableOpacity
+            style={[
+              styles.headerHeartBtn,
+              {
+                backgroundColor: isFavourite ? colors.primarySoft : colors.surface,
+                borderColor: isFavourite ? colors.primaryBorder : colors.surfaceBorder,
+              },
+            ]}
+            onPress={handleToggleFavourite}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityState={{ selected: isFavourite }}
+            accessibilityLabel={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+          >
+            <Feather
+              name="heart"
+              size={18}
+              color={isFavourite ? colors.primaryAccent : colors.textPrimary}
+            />
+          </TouchableOpacity>
+        ) : null}
       </View>
 
       {isLoading ? (
@@ -92,44 +132,72 @@ export const RecipeDetailsScreen: React.FC<RecipeDetailsProps> = ({ route, navig
         />
       ) : (
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          {/* Photo Hero with Floating Favourite Button */}
-          <View style={styles.imageContainer}>
-            <Image source={{ uri: recipe.thumbnail }} style={styles.heroImage} resizeMode="cover" />
-            <TouchableOpacity
-              style={[styles.heartButton, isFavourite && styles.heartButtonActive]}
-              onPress={handleToggleFavourite}
-              activeOpacity={0.8}
-              accessibilityRole="button"
-              accessibilityLabel={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Feather
-                name="heart"
-                size={20}
-                color={isFavourite ? colors.primary : colors.textPrimary}
+          {/* Photo Hero */}
+          <View style={[styles.imageContainer, { backgroundColor: colors.backgroundSecondary }]}>
+            {!recipe.thumbnail || imageError ? (
+              <View style={styles.imageFallback}>
+                <Feather name="image" size={40} color={colors.textMuted} />
+              </View>
+            ) : (
+              <Image
+                source={{ uri: recipe.thumbnail }}
+                style={styles.heroImage}
+                resizeMode="cover"
+                onError={() => setImageError(true)}
               />
-            </TouchableOpacity>
+            )}
           </View>
 
           {/* Details Body */}
           <View style={styles.body}>
             <View style={styles.tagRow}>
-              <View style={styles.categoryBadge}>
-                <Text style={styles.categoryBadgeText}>{recipe.category}</Text>
+              <View
+                style={[
+                  styles.categoryBadge,
+                  {
+                    backgroundColor: colors.accentGreenLight,
+                    borderColor: colors.accentGreenBorder,
+                  },
+                ]}
+              >
+                <Text style={[styles.categoryBadgeText, { color: colors.accentGreenDark }]}>
+                  {recipe.category}
+                </Text>
               </View>
-              <View style={styles.areaBadge}>
-                <Text style={styles.areaBadgeText}>{recipe.area} Cuisine</Text>
+              <View
+                style={[
+                  styles.areaBadge,
+                  {
+                    backgroundColor: colors.backgroundSecondary,
+                    borderColor: colors.surfaceBorder,
+                  },
+                ]}
+              >
+                <Text style={[styles.areaBadgeText, { color: colors.textSecondary }]}>
+                  {recipe.area} Cuisine
+                </Text>
               </View>
             </View>
 
-            <Text style={styles.recipeTitle}>{recipe.title}</Text>
+            <Text style={[typography.h1, styles.recipeTitle, { color: colors.textPrimary }]}>
+              {recipe.title}
+            </Text>
 
             {/* Tags */}
             {recipe.tags && recipe.tags.length > 0 && (
               <View style={styles.tagsContainer}>
                 {recipe.tags.map((tag, idx) => (
-                  <View key={idx} style={styles.tagPill}>
-                    <Text style={styles.tagPillText}>#{tag}</Text>
+                  <View
+                    key={`${tag}-${idx}`}
+                    style={[
+                      styles.tagPill,
+                      {
+                        backgroundColor: colors.surface,
+                        borderColor: colors.surfaceBorder,
+                      },
+                    ]}
+                  >
+                    <Text style={[styles.tagPillText, { color: colors.textSecondary }]}>#{tag}</Text>
                   </View>
                 ))}
               </View>
@@ -138,23 +206,45 @@ export const RecipeDetailsScreen: React.FC<RecipeDetailsProps> = ({ route, navig
             {/* Ingredients Section */}
             <View style={styles.section}>
               <View style={styles.sectionHeaderRow}>
-                <Feather name="shopping-bag" size={18} color={colors.primary} style={{ marginRight: 8 }} />
-                <Text style={styles.sectionTitle}>
+                <Feather
+                  name="shopping-bag"
+                  size={18}
+                  color={colors.primaryAccent}
+                  style={{ marginRight: 8 }}
+                />
+                <Text style={[typography.h3, styles.sectionTitle, { color: colors.textPrimary }]}>
                   Ingredients ({recipe.ingredients.length})
                 </Text>
               </View>
-              <View style={styles.ingredientsCard}>
+              <View
+                style={[
+                  styles.ingredientsCard,
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.surfaceBorder,
+                  },
+                ]}
+              >
                 {recipe.ingredients.map((item, idx) => (
                   <View
-                    key={idx}
+                    key={`${item.name}-${idx}`}
                     style={[
                       styles.ingredientRow,
-                      idx !== recipe.ingredients.length - 1 && styles.ingredientBorder,
+                      idx !== recipe.ingredients.length - 1 && {
+                        borderBottomWidth: 1,
+                        borderBottomColor: colors.surfaceBorder,
+                      },
                     ]}
                   >
-                    <View style={styles.bulletDot} />
-                    <Text style={styles.ingredientName}>{item.name}</Text>
-                    <Text style={styles.ingredientMeasure}>{item.measure}</Text>
+                    <View style={[styles.bulletDot, { backgroundColor: colors.primaryAccent }]} />
+                    <Text style={[styles.ingredientName, { color: colors.textPrimary }]}>
+                      {item.name}
+                    </Text>
+                    {item.measure ? (
+                      <Text style={[styles.ingredientMeasure, { color: colors.accentGreenDark }]}>
+                        {item.measure}
+                      </Text>
+                    ) : null}
                   </View>
                 ))}
               </View>
@@ -163,41 +253,106 @@ export const RecipeDetailsScreen: React.FC<RecipeDetailsProps> = ({ route, navig
             {/* Cooking Instructions */}
             <View style={styles.section}>
               <View style={styles.sectionHeaderRow}>
-                <Feather name="book-open" size={18} color={colors.primary} style={{ marginRight: 8 }} />
-                <Text style={styles.sectionTitle}>Step-by-Step Instructions</Text>
+                <Feather
+                  name="book-open"
+                  size={18}
+                  color={colors.primaryAccent}
+                  style={{ marginRight: 8 }}
+                />
+                <Text style={[typography.h3, styles.sectionTitle, { color: colors.textPrimary }]}>
+                  Instructions
+                </Text>
               </View>
-              <View style={styles.instructionsCard}>
-                <Text style={styles.instructionsText}>{recipe.instructions}</Text>
+              <View
+                style={[
+                  styles.instructionsCard,
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.surfaceBorder,
+                  },
+                ]}
+              >
+                {instructionSteps.map((step, idx) => (
+                  <View
+                    key={idx}
+                    style={[
+                      styles.stepRow,
+                      idx !== instructionSteps.length - 1 && {
+                        marginBottom: spacing.md,
+                      },
+                    ]}
+                  >
+                    {instructionSteps.length > 1 ? (
+                      <View
+                        style={[
+                          styles.stepNumberBadge,
+                          {
+                            backgroundColor: colors.primarySoft,
+                            borderColor: colors.primaryBorder,
+                          },
+                        ]}
+                      >
+                        <Text style={[styles.stepNumberText, { color: colors.primaryAccent }]}>
+                          {idx + 1}
+                        </Text>
+                      </View>
+                    ) : null}
+                    <Text style={[styles.instructionsText, { color: colors.textPrimary }]}>
+                      {step}
+                    </Text>
+                  </View>
+                ))}
               </View>
             </View>
 
-            {/* Media / Source Actions */}
+            {/* Media / Source Actions (only if API provides URLs) */}
             {(recipe.youtubeUrl || recipe.sourceUrl) && (
               <View style={styles.linksRow}>
-                {recipe.youtubeUrl && (
+                {recipe.youtubeUrl ? (
                   <TouchableOpacity
-                    style={[styles.linkButton, styles.youtubeButton]}
+                    style={[styles.linkButton, { backgroundColor: colors.primary }]}
                     onPress={() => handleOpenLink(recipe.youtubeUrl)}
                     activeOpacity={0.85}
                     accessibilityRole="button"
                     accessibilityLabel="Watch video tutorial on YouTube"
                   >
-                    <Feather name="video" size={16} color={colors.textInverse} style={{ marginRight: 8 }} />
-                    <Text style={styles.linkButtonText}>Watch Tutorial</Text>
+                    <Feather
+                      name="video"
+                      size={16}
+                      color={colors.textInverse}
+                      style={{ marginRight: 8 }}
+                    />
+                    <Text style={[styles.linkButtonText, { color: colors.textInverse }]}>
+                      Watch Video
+                    </Text>
                   </TouchableOpacity>
-                )}
-                {recipe.sourceUrl && (
+                ) : null}
+                {recipe.sourceUrl ? (
                   <TouchableOpacity
-                    style={[styles.linkButton, styles.sourceButton]}
+                    style={[
+                      styles.linkButton,
+                      {
+                        backgroundColor: colors.surface,
+                        borderWidth: 1.5,
+                        borderColor: colors.surfaceBorder,
+                      },
+                    ]}
                     onPress={() => handleOpenLink(recipe.sourceUrl)}
                     activeOpacity={0.85}
                     accessibilityRole="button"
                     accessibilityLabel="View original recipe source"
                   >
-                    <Feather name="external-link" size={16} color={colors.textPrimary} style={{ marginRight: 8 }} />
-                    <Text style={[styles.linkButtonText, { color: colors.textPrimary }]}>Source</Text>
+                    <Feather
+                      name="external-link"
+                      size={16}
+                      color={colors.textPrimary}
+                      style={{ marginRight: 8 }}
+                    />
+                    <Text style={[styles.linkButtonText, { color: colors.textPrimary }]}>
+                      Source
+                    </Text>
                   </TouchableOpacity>
-                )}
+                ) : null}
               </View>
             )}
           </View>
@@ -210,131 +365,103 @@ export const RecipeDetailsScreen: React.FC<RecipeDetailsProps> = ({ route, navig
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.sm,
-    backgroundColor: colors.background,
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: spacing.xs,
     minHeight: layout.headerHeight,
   },
   backPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    borderRadius: 20,
+    borderRadius: 24,
     paddingHorizontal: 14,
-    paddingVertical: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.03,
-    shadowRadius: 3,
-    elevation: 1,
+    minHeight: layout.minTouchTarget,
   },
   headerTitle: {
-    ...typography.bodyBold,
-    color: colors.textPrimary,
     marginLeft: 6,
     fontSize: 14,
+    fontWeight: '600',
+  },
+  headerHeartBtn: {
+    minWidth: layout.minTouchTarget,
+    minHeight: layout.minTouchTarget,
+    borderRadius: 24,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   scrollContent: {
     paddingBottom: spacing.xxxl,
   },
   imageContainer: {
     width: '100%',
-    height: 290,
-    position: 'relative',
-    backgroundColor: colors.backgroundSecondary,
+    height: 240,
   },
   heroImage: {
     width: '100%',
     height: '100%',
   },
-  heartButton: {
-    position: 'absolute',
-    bottom: spacing.lg,
-    right: spacing.lg,
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+  imageFallback: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.16,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  heartButtonActive: {
-    backgroundColor: '#FFFFFF',
   },
   body: {
-    padding: spacing.xl,
+    padding: 20,
   },
   tagRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.xs,
     marginBottom: spacing.xs,
   },
   categoryBadge: {
-    backgroundColor: colors.accentGreenLight,
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: colors.accentGreenBorder,
   },
   categoryBadgeText: {
-    ...typography.tag,
-    color: colors.accentGreenDark,
     fontSize: 11,
     fontWeight: '700',
+    textTransform: 'uppercase',
   },
   areaBadge: {
-    backgroundColor: colors.backgroundSecondary,
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
   },
   areaBadgeText: {
-    ...typography.tag,
-    color: colors.textSecondary,
     fontSize: 11,
     fontWeight: '600',
   },
   recipeTitle: {
-    ...typography.h1,
-    fontSize: 26,
-    lineHeight: 32,
-    color: colors.textPrimary,
+    fontSize: 24,
+    lineHeight: 30,
     marginTop: spacing.xs,
-    marginBottom: spacing.md,
+    marginBottom: spacing.sm,
   },
   tagsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 6,
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
   },
   tagPill: {
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
     borderRadius: layout.borderRadiusPill,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
   },
   tagPillText: {
-    ...typography.caption,
-    color: colors.textSecondary,
+    fontSize: 11,
+    fontWeight: '500',
   },
   section: {
     marginTop: spacing.lg,
@@ -342,68 +469,65 @@ const styles = StyleSheet.create({
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: spacing.md,
+    marginBottom: spacing.sm,
   },
   sectionTitle: {
-    ...typography.h3,
     fontSize: 18,
-    color: colors.textPrimary,
   },
   ingredientsCard: {
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    borderRadius: 18,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 6,
-    elevation: 1,
+    borderRadius: 16,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
   },
   ingredientRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.md,
-  },
-  ingredientBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: colors.surfaceBorder,
+    paddingVertical: spacing.sm,
   },
   bulletDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: colors.primary,
-    marginRight: spacing.md,
+    marginRight: spacing.sm,
   },
   ingredientName: {
     flex: 1,
-    ...typography.bodyLarge,
-    color: colors.textPrimary,
+    fontSize: 15,
+    lineHeight: 21,
   },
   ingredientMeasure: {
-    ...typography.bodyBold,
-    color: colors.accentGreenDark,
+    fontSize: 14,
+    fontWeight: '600',
     marginLeft: spacing.sm,
   },
   instructionsCard: {
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    borderRadius: 18,
-    padding: spacing.lg,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 6,
-    elevation: 1,
+    borderRadius: 16,
+    padding: spacing.md,
+  },
+  stepRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  stepNumberBadge: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: spacing.sm,
+    marginTop: 2,
+  },
+  stepNumberText: {
+    fontSize: 12,
+    fontWeight: '700',
   },
   instructionsText: {
-    ...typography.bodyLarge,
-    color: colors.textPrimary,
-    lineHeight: 24,
+    flex: 1,
+    fontSize: 15,
+    lineHeight: 23,
   },
   linksRow: {
     flexDirection: 'row',
@@ -413,23 +537,14 @@ const styles = StyleSheet.create({
   linkButton: {
     flex: 1,
     flexDirection: 'row',
-    minHeight: 48,
+    minHeight: layout.minTouchTarget,
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
   },
-  youtubeButton: {
-    backgroundColor: colors.primary,
-  },
-  sourceButton: {
-    backgroundColor: colors.surface,
-    borderWidth: 1.5,
-    borderColor: colors.surfaceBorder,
-  },
   linkButtonText: {
-    ...typography.button,
-    color: colors.textInverse,
     fontSize: 14,
+    fontWeight: '600',
   },
 });

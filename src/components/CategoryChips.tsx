@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, Text, TouchableOpacity, StyleSheet, View } from 'react-native';
-import { colors } from '../theme/colors';
-import { typography } from '../theme/typography';
+import { Feather } from '@expo/vector-icons';
+import { useTheme } from '../theme/ThemeContext';
 import { spacing, layout } from '../theme/spacing';
 
 interface CategoryChipsProps {
@@ -15,6 +15,7 @@ export const CategoryChips: React.FC<CategoryChipsProps> = ({
   selectedCategory,
   onSelectCategory,
 }) => {
+  const { colors } = useTheme();
   const allCategories = [{ strCategory: 'All' }, ...categories];
 
   return (
@@ -30,14 +31,36 @@ export const CategoryChips: React.FC<CategoryChipsProps> = ({
           return (
             <TouchableOpacity
               key={item.strCategory}
-              style={[styles.chip, isSelected && styles.chipSelected]}
+              style={[
+                styles.chip,
+                {
+                  backgroundColor: isSelected ? colors.primary : colors.surface,
+                  borderColor: isSelected ? colors.primary : colors.surfaceBorder,
+                },
+              ]}
               onPress={() => onSelectCategory(item.strCategory)}
               activeOpacity={0.8}
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}
-              accessibilityLabel={`Category ${item.strCategory}`}
+              accessibilityLabel={`Category ${item.strCategory}${isSelected ? ', selected' : ''}`}
             >
-              <Text style={[styles.chipText, isSelected && styles.chipTextSelected]}>
+              {isSelected && (
+                <Feather
+                  name="check"
+                  size={14}
+                  color={colors.textInverse}
+                  style={styles.checkIcon}
+                />
+              )}
+              <Text
+                style={[
+                  styles.chipText,
+                  {
+                    color: isSelected ? colors.textInverse : colors.textSecondary,
+                    fontWeight: isSelected ? '700' : '600',
+                  },
+                ]}
+              >
                 {item.strCategory}
               </Text>
             </TouchableOpacity>
@@ -50,7 +73,7 @@ export const CategoryChips: React.FC<CategoryChipsProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginVertical: spacing.sm,
+    marginVertical: spacing.xs,
   },
   scrollContent: {
     paddingHorizontal: 20,
@@ -59,37 +82,19 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   chip: {
-    minHeight: 38,
-    paddingHorizontal: 18,
+    flexDirection: 'row',
+    minHeight: 44,
+    paddingHorizontal: 16,
     borderRadius: layout.borderRadiusPill,
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.03,
-    shadowRadius: 3,
-    elevation: 1,
   },
-  chipSelected: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.25,
-    shadowRadius: 6,
-    elevation: 3,
+  checkIcon: {
+    marginRight: 6,
   },
   chipText: {
-    ...typography.bodyBold,
     fontSize: 13,
-    color: colors.textSecondary,
-    fontWeight: '600',
-  },
-  chipTextSelected: {
-    color: colors.textInverse,
-    fontWeight: '700',
+    lineHeight: 18,
   },
 });

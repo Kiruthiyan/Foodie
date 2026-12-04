@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -6,14 +6,11 @@ import {
   Image,
   Pressable,
   Animated,
-  Dimensions,
+  useWindowDimensions,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../theme';
-
-const { width } = Dimensions.get('window');
-// Calculate 2-column card width (padding 20 on each side + 12 gap between columns)
-export const CARD_WIDTH = (width - 40 - 12) / 2;
+import { useTheme } from '../theme/ThemeContext';
+import { layout } from '../theme/spacing';
 
 interface RecipeCardProps {
   id: string;
@@ -39,13 +36,18 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   fullWidth = false,
   horizontal = false,
 }) => {
+  const { colors, radius, shadow } = useTheme();
+  const { width } = useWindowDimensions();
+  const cardWidth = Math.max((width - 40 - 12) / 2, 130);
+
+  const [imageError, setImageError] = useState(false);
   const cardScale = useRef(new Animated.Value(1)).current;
   const heartScale = useRef(new Animated.Value(1)).current;
 
   const handleCardPressIn = () => {
     Animated.timing(cardScale, {
-      toValue: 0.97,
-      duration: 120,
+      toValue: 0.98,
+      duration: 100,
       useNativeDriver: true,
     }).start();
   };
@@ -53,18 +55,20 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   const handleCardPressOut = () => {
     Animated.timing(cardScale, {
       toValue: 1,
-      duration: 120,
+      duration: 100,
       useNativeDriver: true,
     }).start();
   };
 
   const handleHeartPress = () => {
     Animated.sequence([
-      Animated.timing(heartScale, { toValue: 1.3, duration: 100, useNativeDriver: true }),
-      Animated.timing(heartScale, { toValue: 1, duration: 100, useNativeDriver: true }),
+      Animated.timing(heartScale, { toValue: 1.2, duration: 90, useNativeDriver: true }),
+      Animated.timing(heartScale, { toValue: 1, duration: 90, useNativeDriver: true }),
     ]).start();
     onToggleFavourite();
   };
+
+  const showPlaceholder = !thumbnail || imageError;
 
   if (horizontal) {
     return (
@@ -78,51 +82,97 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           onPress={onPress}
           onPressIn={handleCardPressIn}
           onPressOut={handleCardPressOut}
-          style={styles.horizontalCard}
+          style={[
+            styles.horizontalCard,
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+              borderRadius: radius.card,
+              ...shadow.soft,
+            },
+          ]}
           accessibilityRole="button"
-          accessibilityLabel={`Recipe: ${title}`}
+          accessibilityLabel={`Recipe: ${title}${category ? `, ${category}` : ''}`}
         >
-          {/* Left Thumbnail */}
-          <View style={styles.horizontalImageContainer}>
-            <Image source={{ uri: thumbnail }} style={styles.horizontalImage} resizeMode="cover" />
+          <View
+            style={[
+              styles.horizontalImageContainer,
+              { backgroundColor: colors.backgroundSecondary },
+            ]}
+          >
+            {showPlaceholder ? (
+              <View style={styles.imageFallback}>
+                <Feather name="image" size={24} color={colors.textMuted} />
+              </View>
+            ) : (
+              <Image
+                source={{ uri: thumbnail }}
+                style={styles.horizontalImage}
+                resizeMode="cover"
+                onError={() => setImageError(true)}
+              />
+            )}
           </View>
 
-          {/* Details */}
           <View style={styles.horizontalContent}>
             <View style={styles.tagRow}>
               {category ? (
-                <View style={styles.categoryTag}>
-                  <Text style={styles.categoryTagText} numberOfLines={1}>
+                <View
+                  style={[
+                    styles.categoryTag,
+                    {
+                      backgroundColor: colors.accentGreenBg,
+                      borderColor: colors.accentGreenBorder,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[styles.categoryTagText, { color: colors.accentGreenDark }]}
+                    numberOfLines={1}
+                  >
                     {category}
                   </Text>
                 </View>
               ) : null}
               {area ? (
-                <Text style={styles.areaText} numberOfLines={1}>
-                  {area} Cuisine
+                <Text style={[styles.areaText, { color: colors.textSecondary }]} numberOfLines={1}>
+                  {area}
                 </Text>
               ) : null}
             </View>
 
-            <Text style={styles.horizontalTitle} numberOfLines={2}>
+            <Text style={[styles.horizontalTitle, { color: colors.textPrimary }]} numberOfLines={2}>
               {title}
             </Text>
           </View>
 
-          {/* Heart Button */}
           <Animated.View style={[styles.horizontalHeartWrapper, { transform: [{ scale: heartScale }] }]}>
             <Pressable
               onPress={handleHeartPress}
-              style={[styles.heartButton, isFavourite && styles.heartButtonActive]}
+              style={[
+                styles.heartTouchTarget,
+              ]}
               accessibilityRole="button"
-              accessibilityLabel={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityState={{ selected: isFavourite }}
+              accessibilityLabel={
+                isFavourite ? `Remove ${title} from favourites` : `Add ${title} to favourites`
+              }
             >
-              <Feather
-                name="heart"
-                size={16}
-                color={isFavourite ? colors.primary : colors.textPrimary}
-              />
+              <View
+                style={[
+                  styles.heartCircle,
+                  {
+                    backgroundColor: isFavourite ? colors.primarySoft : colors.backgroundSecondary,
+                    borderColor: isFavourite ? colors.primaryBorder : colors.border,
+                  },
+                ]}
+              >
+                <Feather
+                  name="heart"
+                  size={17}
+                  color={isFavourite ? colors.primaryAccent : colors.textSecondary}
+                />
+              </View>
             </Pressable>
           </Animated.View>
         </Pressable>
@@ -134,7 +184,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
     <Animated.View
       style={[
         styles.cardWrapper,
-        { transform: [{ scale: cardScale }] },
+        { width: cardWidth, transform: [{ scale: cardScale }] },
         fullWidth && styles.cardWrapperFull,
       ]}
     >
@@ -142,53 +192,91 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
         onPress={onPress}
         onPressIn={handleCardPressIn}
         onPressOut={handleCardPressOut}
-        style={styles.card}
+        style={[
+          styles.card,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            borderRadius: radius.card,
+            ...shadow.soft,
+          },
+        ]}
         accessibilityRole="button"
-        accessibilityLabel={`Recipe: ${title}`}
+        accessibilityLabel={`Recipe: ${title}${category ? `, ${category}` : ''}`}
       >
-        {/* 4:5 Aspect Ratio Image Hero */}
-        <View style={styles.imageContainer}>
-          <Image source={{ uri: thumbnail }} style={styles.image} resizeMode="cover" />
-          
-          {/* Subtle Bottom Vignette */}
-          <View style={styles.vignette} />
+        <View style={[styles.imageContainer, { backgroundColor: colors.backgroundSecondary }]}>
+          {showPlaceholder ? (
+            <View style={styles.imageFallback}>
+              <Feather name="image" size={28} color={colors.textMuted} />
+            </View>
+          ) : (
+            <Image
+              source={{ uri: thumbnail }}
+              style={styles.image}
+              resizeMode="cover"
+              onError={() => setImageError(true)}
+            />
+          )}
 
-          {/* Floating Heart Button */}
+          {/* Floating Heart Button with >=48dp touch target */}
           <Animated.View style={[styles.heartButtonWrapper, { transform: [{ scale: heartScale }] }]}>
             <Pressable
               onPress={handleHeartPress}
-              style={[styles.heartButton, isFavourite && styles.heartButtonActive]}
+              style={styles.heartTouchTarget}
               accessibilityRole="button"
-              accessibilityLabel={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityState={{ selected: isFavourite }}
+              accessibilityLabel={
+                isFavourite ? `Remove ${title} from favourites` : `Add ${title} to favourites`
+              }
             >
-              <Feather
-                name="heart"
-                size={16}
-                color={isFavourite ? colors.primary : colors.textPrimary}
-              />
+              <View
+                style={[
+                  styles.heartFloatingCircle,
+                  {
+                    backgroundColor: isFavourite
+                      ? colors.primary
+                      : 'rgba(255, 255, 255, 0.94)',
+                  },
+                ]}
+              >
+                <Feather
+                  name="heart"
+                  size={16}
+                  color={isFavourite ? '#FFFFFF' : '#1C1917'}
+                />
+              </View>
             </Pressable>
           </Animated.View>
         </View>
 
-        {/* Content Details */}
         <View style={styles.content}>
           <View style={styles.tagRow}>
             {category ? (
-              <View style={styles.categoryTag}>
-                <Text style={styles.categoryTagText} numberOfLines={1}>
+              <View
+                style={[
+                  styles.categoryTag,
+                  {
+                    backgroundColor: colors.accentGreenBg,
+                    borderColor: colors.accentGreenBorder,
+                  },
+                ]}
+              >
+                <Text
+                  style={[styles.categoryTagText, { color: colors.accentGreenDark }]}
+                  numberOfLines={1}
+                >
                   {category}
                 </Text>
               </View>
             ) : null}
             {area ? (
-              <Text style={styles.areaText} numberOfLines={1}>
+              <Text style={[styles.areaText, { color: colors.textSecondary }]} numberOfLines={1}>
                 {area}
               </Text>
             ) : null}
           </View>
 
-          <Text style={styles.title} numberOfLines={2}>
+          <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={2}>
             {title}
           </Text>
         </View>
@@ -199,58 +287,59 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
 
 const styles = StyleSheet.create({
   cardWrapper: {
-    width: CARD_WIDTH,
-    marginBottom: 16,
+    marginBottom: 14,
   },
   cardWrapperFull: {
     width: '100%',
   },
   card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.card,
     borderWidth: 1,
-    borderColor: colors.border,
     overflow: 'hidden',
-    ...shadow.soft,
   },
   imageContainer: {
     width: '100%',
-    aspectRatio: 4 / 4.6,
+    aspectRatio: 4 / 4.2,
     position: 'relative',
-    backgroundColor: colors.primarySoft,
   },
   image: {
     width: '100%',
     height: '100%',
   },
-  vignette: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 36,
-    backgroundColor: 'rgba(0,0,0,0.04)',
+  imageFallback: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   heartButtonWrapper: {
     position: 'absolute',
-    top: 10,
-    right: 10,
+    top: 4,
+    right: 4,
   },
-  heartButton: {
+  heartTouchTarget: {
+    minWidth: layout.minTouchTarget,
+    minHeight: layout.minTouchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heartFloatingCircle: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
+    shadowOpacity: 0.14,
     shadowRadius: 4,
     elevation: 3,
   },
-  heartButtonActive: {
-    backgroundColor: '#FFFFFF',
+  heartCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   content: {
     padding: 12,
@@ -260,50 +349,43 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     marginBottom: 6,
+    flexWrap: 'wrap',
   },
   categoryTag: {
-    backgroundColor: colors.accentGreenBg,
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
+    borderWidth: 1,
   },
   categoryTagText: {
     fontSize: 10,
     fontWeight: '700',
-    color: colors.accentGreen,
     textTransform: 'uppercase',
   },
   areaText: {
     fontSize: 11,
-    color: colors.textSecondary,
     fontWeight: '500',
   },
   title: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.textPrimary,
-    lineHeight: 18,
+    lineHeight: 19,
   },
   horizontalCardWrapper: {
     width: '100%',
-    marginBottom: 14,
+    marginBottom: 12,
   },
   horizontalCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: radius.card,
     borderWidth: 1,
-    borderColor: colors.border,
     padding: 10,
-    ...shadow.soft,
   },
   horizontalImageContainer: {
-    width: 96,
-    height: 96,
-    borderRadius: 16,
+    width: 88,
+    height: 88,
+    borderRadius: 14,
     overflow: 'hidden',
-    backgroundColor: colors.primarySoft,
   },
   horizontalImage: {
     width: '100%',
@@ -311,18 +393,17 @@ const styles = StyleSheet.create({
   },
   horizontalContent: {
     flex: 1,
-    marginLeft: 14,
-    marginRight: 8,
+    marginLeft: 12,
+    marginRight: 4,
     justifyContent: 'center',
   },
   horizontalTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.textPrimary,
     lineHeight: 20,
     marginTop: 2,
   },
   horizontalHeartWrapper: {
-    paddingRight: 4,
+    marginLeft: 2,
   },
 });
