@@ -112,11 +112,11 @@ export const RecipeDetailsScreen: React.FC<RecipeDetailsProps> = ({ route, navig
             <Feather
               name="heart"
               size={18}
-              color={isFavourite ? '#FFFFFF' : colors.textPrimary}
+              color={isFavourite ? colors.textInverse : colors.textPrimary}
             />
             {isFavourite && (
               <View style={[styles.savedCheckBadge, { backgroundColor: colors.accentGreen }]}>
-                <Feather name="check" size={8} color="#FFFFFF" />
+                <Feather name="check" size={8} color={colors.textInverse} />
               </View>
             )}
           </TouchableOpacity>

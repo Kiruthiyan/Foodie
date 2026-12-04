@@ -170,11 +170,11 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                 <Feather
                   name="heart"
                   size={16}
-                  color={isFavourite ? '#FFFFFF' : colors.textSecondary}
+                  color={isFavourite ? colors.textInverse : colors.textSecondary}
                 />
                 {isFavourite && (
                   <View style={[styles.savedCheckBadge, { backgroundColor: colors.accentGreen }]}>
-                    <Feather name="check" size={8} color="#FFFFFF" />
+                    <Feather name="check" size={8} color={colors.textInverse} />
                   </View>
                 )}
               </View>
@@ -247,11 +247,11 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                 <Feather
                   name="heart"
                   size={16}
-                  color={isFavourite ? '#FFFFFF' : '#1C1917'}
+                  color={isFavourite ? colors.textInverse : '#1C1917'}
                 />
                 {isFavourite && (
                   <View style={[styles.savedCheckBadge, { backgroundColor: colors.accentGreen }]}>
-                    <Feather name="check" size={8} color="#FFFFFF" />
+                    <Feather name="check" size={8} color={colors.textInverse} />
                   </View>
                 )}
               </View>

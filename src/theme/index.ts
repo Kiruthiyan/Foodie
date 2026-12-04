@@ -50,114 +50,114 @@ export interface ThemeColors {
 
 export const lightColors: ThemeColors = {
   // Primary (Tomato Red - WCAG AA >= 4.5:1 with white text)
-  primary: '#C83220',
-  primaryAccent: '#C83220',
-  primaryDark: '#A52718',
-  primarySoft: '#FDECE8',
-  primaryLight: '#FDECE8',
-  primaryBorder: '#F3D2CC',
+  primary: '#C62828',
+  primaryAccent: '#C62828',
+  primaryDark: '#9E1F1F',
+  primarySoft: '#FCE8E6',
+  primaryLight: '#FCE8E6',
+  primaryBorder: '#E0D8CE',
 
   // Background & Surfaces (Warm Cream)
-  background: '#FAF5EE',
-  backgroundSecondary: '#F2ECE2',
+  background: '#FFF9F2',
+  backgroundSecondary: '#F5EFE6',
   surface: '#FFFFFF',
-  surfaceSubtle: '#FCFAF6',
-  surfaceBorder: '#E8DFD3',
+  surfaceSubtle: '#FFFDF9',
+  surfaceBorder: '#E0D8CE',
 
   // Text Scale (WCAG AA >= 4.5:1)
-  textPrimary: '#1C1917',
-  textSecondary: '#57534E',
-  textMuted: '#78716C',
+  textPrimary: '#211E1B',
+  textSecondary: '#625C56',
+  textMuted: '#625C56',
   textInverse: '#FFFFFF',
-  textLink: '#C83220',
+  textLink: '#C62828',
 
   // Accent & Semantic (Basil Green)
-  accentGreen: '#2E7D32',
-  accentGreenDark: '#1B5E20',
-  accentGreenBg: '#E8F5E9',
-  accentGreenLight: '#E8F5E9',
-  accentGreenBorder: '#C8E6C9',
+  accentGreen: '#387044',
+  accentGreenDark: '#387044',
+  accentGreenBg: '#E8F0E6',
+  accentGreenLight: '#E8F0E6',
+  accentGreenBorder: '#C7DEC2',
 
-  accentAmber: '#B45309',
+  accentAmber: '#92600E',
   accentAmberBg: '#FEF3C7',
   accentAmberLight: '#FEF3C7',
 
-  danger: '#C62828',
-  dangerLight: '#FFEBEE',
-  dangerBorder: '#FFCDD2',
-  error: '#C62828',
-  errorLight: '#FFEBEE',
-  errorBorder: '#FFCDD2',
-  success: '#2E7D32',
-  successLight: '#E8F5E9',
+  danger: '#B91C1C',
+  dangerLight: '#FEE2E2',
+  dangerBorder: '#FECACA',
+  error: '#B91C1C',
+  errorLight: '#FEE2E2',
+  errorBorder: '#FECACA',
+  success: '#287D3C',
+  successLight: '#E8F0E6',
 
   // Borders
-  border: '#E8DFD3',
-  borderLight: '#F2ECE2',
+  border: '#E0D8CE',
+  borderLight: '#F0EAE1',
 
   // Tab Navigation
   tabBarBackground: '#FFFFFF',
-  tabBarBorder: '#E8DFD3',
-  tabActive: '#C83220',
-  tabInactive: '#57534E',
-  overlay: 'rgba(20, 18, 16, 0.42)',
+  tabBarBorder: '#E0D8CE',
+  tabActive: '#C62828',
+  tabInactive: '#625C56',
+  overlay: 'rgba(24, 22, 20, 0.42)',
   skeleton: '#EAE2D6',
 };
 
 export const darkColors: ThemeColors = {
-  // Primary (Tomato Red adapted for dark surfaces)
-  primary: '#D33828',
-  primaryAccent: '#F26B5B',
-  primaryDark: '#B72B1C',
-  primarySoft: '#3A1F1C',
-  primaryLight: '#3A1F1C',
-  primaryBorder: '#5C302B',
+  // Primary (Soft Tomato Red with #181614 foreground)
+  primary: '#FF8075',
+  primaryAccent: '#FF8075',
+  primaryDark: '#E5675D',
+  primarySoft: '#482724',
+  primaryLight: '#482724',
+  primaryBorder: '#6B3B36',
 
-  // Background & Surfaces (Warm Dark Espresso, improved surface separation)
-  background: '#12100E',
-  backgroundSecondary: '#1C1916',
-  surface: '#211E1B',
-  surfaceSubtle: '#2A2622',
-  surfaceBorder: '#3C3630',
+  // Background & Surfaces
+  background: '#181614',
+  backgroundSecondary: '#201D1A',
+  surface: '#262320',
+  surfaceSubtle: '#2F2B28',
+  surfaceBorder: '#45403B',
 
   // Text Scale (WCAG AA >= 4.5:1)
-  textPrimary: '#F5F1EB',
-  textSecondary: '#C2BAB0',
-  textMuted: '#9A9187',
-  textInverse: '#FFFFFF',
-  textLink: '#F26B5B',
+  textPrimary: '#FAF5EF',
+  textSecondary: '#C1B9B0',
+  textMuted: '#C1B9B0',
+  textInverse: '#181614',
+  textLink: '#FF8075',
 
-  // Accent & Semantic (Basil Green adapted for dark surfaces)
-  accentGreen: '#66BB6A',
-  accentGreenDark: '#81C784',
-  accentGreenBg: '#1B3320',
-  accentGreenLight: '#1B3320',
-  accentGreenBorder: '#2E5935',
+  // Accent & Semantic (Basil Green)
+  accentGreen: '#8BCB91',
+  accentGreenDark: '#8BCB91',
+  accentGreenBg: '#24382B',
+  accentGreenLight: '#24382B',
+  accentGreenBorder: '#355440',
 
-  accentAmber: '#FBBF24',
+  accentAmber: '#F5C76B',
   accentAmberBg: '#3A2E14',
   accentAmberLight: '#3A2E14',
 
-  danger: '#EF5350',
-  dangerLight: '#3B1B1B',
-  dangerBorder: '#6E2C2C',
-  error: '#F87171',
-  errorLight: '#3B1B1B',
-  errorBorder: '#6E2C2C',
-  success: '#66BB6A',
-  successLight: '#1B3320',
+  danger: '#FCA5A5',
+  dangerLight: '#482724',
+  dangerBorder: '#7F3939',
+  error: '#FCA5A5',
+  errorLight: '#482724',
+  errorBorder: '#7F3939',
+  success: '#86D99A',
+  successLight: '#24382B',
 
   // Borders
-  border: '#38322C',
-  borderLight: '#2B2622',
+  border: '#45403B',
+  borderLight: '#332F2B',
 
   // Tab Navigation
-  tabBarBackground: '#1E1B18',
-  tabBarBorder: '#38322C',
-  tabActive: '#F26B5B',
-  tabInactive: '#A8A096',
-  overlay: 'rgba(10, 9, 8, 0.55)',
-  skeleton: '#2E2A26',
+  tabBarBackground: '#262320',
+  tabBarBorder: '#45403B',
+  tabActive: '#FF8075',
+  tabInactive: '#C1B9B0',
+  overlay: 'rgba(12, 10, 9, 0.55)',
+  skeleton: '#332F2B',
 };
 
 export const colors = lightColors;

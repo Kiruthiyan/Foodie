@@ -211,7 +211,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
 
                     <View style={styles.featuredTopRow}>
                       <View style={[styles.featuredBadge, { backgroundColor: colors.primary }]}>
-                        <Text style={styles.featuredBadgeText}>FEATURED</Text>
+                        <Text style={[styles.featuredBadgeText, { color: colors.textInverse }]}>
+                          FEATURED
+                        </Text>
                       </View>
                       <TouchableOpacity
                         style={styles.featuredHeartTouchTarget}
@@ -238,7 +240,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
                           <Feather
                             name="heart"
                             size={16}
-                            color={isFeaturedFav ? '#FFFFFF' : '#1C1917'}
+                            color={isFeaturedFav ? colors.textInverse : '#1C1917'}
                           />
                           {isFeaturedFav && (
                             <View
@@ -247,7 +249,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
                                 { backgroundColor: colors.accentGreen },
                               ]}
                             >
-                              <Feather name="check" size={8} color="#FFFFFF" />
+                              <Feather name="check" size={8} color={colors.textInverse} />
                             </View>
                           )}
                         </View>
@@ -263,7 +265,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
                               { backgroundColor: colors.accentGreen },
                             ]}
                           >
-                            <Text style={styles.featuredCategoryText}>
+                            <Text style={[styles.featuredCategoryText, { color: colors.textInverse }]}>
                               {featuredMeal.strCategory}
                             </Text>
                           </View>

@@ -54,6 +54,10 @@ export const FavouritesScreen: React.FC<FavouritesScreenProps> = ({ navigation }
     if (lastRemoved && user?.id) {
       const toRestore = lastRemoved;
       setLastRemoved(null);
+      const alreadyRestored = favourites.some((item) => item.idMeal === toRestore.idMeal);
+      if (alreadyRestored) {
+        return;
+      }
       await dispatch(
         toggleFavouriteRecipe({
           recipe: {
