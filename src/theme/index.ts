@@ -113,12 +113,12 @@ export const darkColors: ThemeColors = {
   primaryLight: '#3A1F1C',
   primaryBorder: '#5C302B',
 
-  // Background & Surfaces (Warm Dark Espresso, not pure black)
-  background: '#141210',
-  backgroundSecondary: '#1E1B18',
-  surface: '#221F1C',
+  // Background & Surfaces (Warm Dark Espresso, improved surface separation)
+  background: '#12100E',
+  backgroundSecondary: '#1C1916',
+  surface: '#211E1B',
   surfaceSubtle: '#2A2622',
-  surfaceBorder: '#38322C',
+  surfaceBorder: '#3C3630',
 
   // Text Scale (WCAG AA >= 4.5:1)
   textPrimary: '#F5F1EB',
@@ -178,7 +178,7 @@ export const radius = {
   md: 12,
   input: 14,
   button: 14,
-  card: 18,
+  card: 16,
   pill: 999,
   sheet: 28,
 };
@@ -186,17 +186,17 @@ export const radius = {
 export const shadow = {
   soft: {
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 2,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 1,
   },
   card: {
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.07,
-    shadowRadius: 10,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 2,
   },
   tabBar: {
     shadowColor: '#000',

@@ -100,7 +100,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
     }
   };
 
-  const heroHeight = Math.min(Math.max(screenHeight * 0.25, 160), 220);
+  const heroHeight = Math.min(Math.max(screenHeight * 0.2, 130), 180);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>

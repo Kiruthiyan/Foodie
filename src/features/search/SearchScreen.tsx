@@ -114,7 +114,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation }) => {
       style={[styles.safeArea, { backgroundColor: colors.background }]}
       edges={['top', 'left', 'right']}
     >
-      <FoodieHeader subtitle="SMART SEARCH" title="Find Recipes" />
+      <FoodieHeader title="Find Recipes" />
 
       <SearchBar
         value={rawSearchQuery}

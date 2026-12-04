@@ -127,7 +127,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         avatarUrl={user?.image}
         userInitial={userInitial}
         onProfilePress={() => navigation.navigate('ProfileTab')}
-        subtitle="EXPLORE RECIPES"
         title={`Hello, ${userName}`}
       />
 
@@ -146,18 +145,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         accessibilityLabel="Open Smart Search"
       >
         <Feather name="search" size={18} color={colors.textMuted} style={{ marginRight: 10 }} />
-        <Text style={[typography.body, styles.searchPromptText, { color: colors.textMuted }]}>
-          Search recipes by name or category...
+        <Text
+          style={[typography.body, styles.searchPromptText, { color: colors.textMuted }]}
+          numberOfLines={1}
+        >
+          Search recipes...
         </Text>
-        <View style={[styles.searchBadge, { backgroundColor: colors.primarySoft }]}>
-          <Feather
-            name="sliders"
-            size={12}
-            color={colors.primaryAccent}
-            style={{ marginRight: 4 }}
-          />
-          <Text style={[styles.searchBadgeText, { color: colors.primaryAccent }]}>Filter</Text>
-        </View>
       </TouchableOpacity>
 
       {/* Category Filter Chips */}
@@ -214,7 +207,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
                       style={styles.featuredImage}
                       resizeMode="cover"
                     />
-                    <View style={[styles.featuredOverlay, { backgroundColor: colors.overlay }]} />
+                    <View style={styles.featuredBottomScrim} />
 
                     <View style={styles.featuredTopRow}>
                       <View style={[styles.featuredBadge, { backgroundColor: colors.primary }]}>
@@ -247,6 +240,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
                             size={16}
                             color={isFeaturedFav ? '#FFFFFF' : '#1C1917'}
                           />
+                          {isFeaturedFav && (
+                            <View
+                              style={[
+                                styles.savedCheckBadge,
+                                { backgroundColor: colors.accentGreen },
+                              ]}
+                            >
+                              <Feather name="check" size={8} color="#FFFFFF" />
+                            </View>
+                          )}
                         </View>
                       </TouchableOpacity>
                     </View>
@@ -278,7 +281,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
 
                 <View style={styles.sectionHeaderRow}>
                   <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-                    {isCategoryFilter ? `${selectedCategory} Recipes` : 'Popular Recipes'}
+                    {isCategoryFilter ? `${selectedCategory} Recipes` : 'Explore Recipes'}
                   </Text>
                   <Text
                     style={[
@@ -372,8 +375,8 @@ const styles = StyleSheet.create({
   },
   featuredCard: {
     width: '100%',
-    height: 196,
-    borderRadius: 20,
+    height: 168,
+    borderRadius: 16,
     overflow: 'hidden',
     position: 'relative',
     marginBottom: spacing.md,
@@ -383,12 +386,13 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  featuredOverlay: {
+  featuredBottomScrim: {
     position: 'absolute',
-    top: 0,
     left: 0,
     right: 0,
     bottom: 0,
+    height: 92,
+    backgroundColor: 'rgba(18, 16, 14, 0.72)',
   },
   featuredTopRow: {
     position: 'absolute',
@@ -422,6 +426,18 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  savedCheckBadge: {
+    position: 'absolute',
+    bottom: -2,
+    right: -2,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
   featuredBottom: {
     position: 'absolute',

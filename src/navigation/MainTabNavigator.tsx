@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform } from 'react-native';
+import { Platform, View, StyleSheet } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
@@ -42,9 +42,9 @@ export const MainTabNavigator: React.FC = () => {
           backgroundColor: colors.tabBarBackground,
           borderTopColor: colors.tabBarBorder,
           borderTopWidth: 1,
-          height: 56 + bottomPadding,
+          height: 54 + bottomPadding,
           paddingBottom: bottomPadding,
-          paddingTop: 6,
+          paddingTop: 4,
         },
         tabBarItemStyle: {
           minHeight: 48,
@@ -54,12 +54,17 @@ export const MainTabNavigator: React.FC = () => {
           fontWeight: '600',
           marginTop: 2,
         },
-        tabBarIcon: ({ color, size, focused }) => (
-          <Feather
-            name={getTabIcon(route.name)}
-            size={focused ? 21 : size ? Math.min(size, 20) : 20}
-            color={color}
-          />
+        tabBarIcon: ({ color, focused }) => (
+          <View style={styles.iconContainer}>
+            {focused && (
+              <View style={[styles.activeIndicator, { backgroundColor: colors.tabActive }]} />
+            )}
+            <Feather
+              name={getTabIcon(route.name)}
+              size={focused ? 20 : 19}
+              color={color}
+            />
+          </View>
         ),
       })}
     >
@@ -98,3 +103,17 @@ export const MainTabNavigator: React.FC = () => {
     </Tab.Navigator>
   );
 };
+
+const styles = StyleSheet.create({
+  iconContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: 2,
+  },
+  activeIndicator: {
+    width: 20,
+    height: 2.5,
+    borderRadius: 2,
+    marginBottom: 3,
+  },
+});

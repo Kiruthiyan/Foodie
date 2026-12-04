@@ -115,43 +115,43 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           </View>
 
           <View style={styles.horizontalContent}>
-            <View style={styles.tagRow}>
-              {category ? (
-                <View
-                  style={[
-                    styles.categoryTag,
-                    {
-                      backgroundColor: colors.accentGreenBg,
-                      borderColor: colors.accentGreenBorder,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[styles.categoryTagText, { color: colors.accentGreenDark }]}
-                    numberOfLines={1}
-                  >
-                    {category}
-                  </Text>
-                </View>
-              ) : null}
-              {area ? (
-                <Text style={[styles.areaText, { color: colors.textSecondary }]} numberOfLines={1}>
-                  {area}
-                </Text>
-              ) : null}
-            </View>
-
             <Text style={[styles.horizontalTitle, { color: colors.textPrimary }]} numberOfLines={2}>
               {title}
             </Text>
+
+            {(category || area) ? (
+              <View style={styles.horizontalMetaRow}>
+                {category ? (
+                  <View
+                    style={[
+                      styles.categoryTag,
+                      {
+                        backgroundColor: colors.accentGreenBg,
+                        borderColor: colors.accentGreenBorder,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[styles.categoryTagText, { color: colors.accentGreenDark }]}
+                      numberOfLines={1}
+                    >
+                      {category}
+                    </Text>
+                  </View>
+                ) : null}
+                {area ? (
+                  <Text style={[styles.areaText, { color: colors.textSecondary }]} numberOfLines={1}>
+                    {area}
+                  </Text>
+                ) : null}
+              </View>
+            ) : null}
           </View>
 
           <Animated.View style={[styles.horizontalHeartWrapper, { transform: [{ scale: heartScale }] }]}>
             <Pressable
               onPress={handleHeartPress}
-              style={[
-                styles.heartTouchTarget,
-              ]}
+              style={styles.heartTouchTarget}
               accessibilityRole="button"
               accessibilityState={{ selected: isFavourite }}
               accessibilityLabel={
@@ -162,16 +162,21 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                 style={[
                   styles.heartCircle,
                   {
-                    backgroundColor: isFavourite ? colors.primarySoft : colors.backgroundSecondary,
-                    borderColor: isFavourite ? colors.primaryBorder : colors.border,
+                    backgroundColor: isFavourite ? colors.primary : colors.backgroundSecondary,
+                    borderColor: isFavourite ? colors.primary : colors.border,
                   },
                 ]}
               >
                 <Feather
                   name="heart"
-                  size={17}
-                  color={isFavourite ? colors.primaryAccent : colors.textSecondary}
+                  size={16}
+                  color={isFavourite ? '#FFFFFF' : colors.textSecondary}
                 />
+                {isFavourite && (
+                  <View style={[styles.savedCheckBadge, { backgroundColor: colors.accentGreen }]}>
+                    <Feather name="check" size={8} color="#FFFFFF" />
+                  </View>
+                )}
               </View>
             </Pressable>
           </Animated.View>
@@ -244,6 +249,11 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                   size={16}
                   color={isFavourite ? '#FFFFFF' : '#1C1917'}
                 />
+                {isFavourite && (
+                  <View style={[styles.savedCheckBadge, { backgroundColor: colors.accentGreen }]}>
+                    <Feather name="check" size={8} color="#FFFFFF" />
+                  </View>
+                )}
               </View>
             </Pressable>
           </Animated.View>
@@ -341,6 +351,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  savedCheckBadge: {
+    position: 'absolute',
+    bottom: -2,
+    right: -2,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+  },
   content: {
     padding: 12,
   },
@@ -382,9 +404,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   horizontalImageContainer: {
-    width: 88,
-    height: 88,
-    borderRadius: 14,
+    width: 80,
+    height: 80,
+    borderRadius: 12,
     overflow: 'hidden',
   },
   horizontalImage: {
@@ -394,14 +416,20 @@ const styles = StyleSheet.create({
   horizontalContent: {
     flex: 1,
     marginLeft: 12,
-    marginRight: 4,
+    marginRight: 8,
     justifyContent: 'center',
+  },
+  horizontalMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 6,
+    flexWrap: 'wrap',
   },
   horizontalTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '600',
     lineHeight: 20,
-    marginTop: 2,
   },
   horizontalHeartWrapper: {
     marginLeft: 2,

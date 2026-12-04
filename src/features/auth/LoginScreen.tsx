@@ -66,7 +66,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
     dispatch(clearAuthError());
   };
 
-  const heroHeight = Math.min(Math.max(screenHeight * 0.32, 200), 280);
+  const heroHeight = Math.min(Math.max(screenHeight * 0.24, 150), 215);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -106,7 +106,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
           >
             <Text style={[styles.welcomeTitle, { color: colors.textPrimary }]}>Welcome back</Text>
             <Text style={[styles.welcomeSubtitle, { color: colors.textSecondary }]}>
-              Sign in to discover recipes and sync your saved dishes.
+              Sign in to discover recipes and save your favourites.
             </Text>
 
             {/* Global Error Banner */}

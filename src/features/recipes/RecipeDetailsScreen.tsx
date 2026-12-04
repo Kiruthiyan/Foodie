@@ -99,8 +99,8 @@ export const RecipeDetailsScreen: React.FC<RecipeDetailsProps> = ({ route, navig
             style={[
               styles.headerHeartBtn,
               {
-                backgroundColor: isFavourite ? colors.primarySoft : colors.surface,
-                borderColor: isFavourite ? colors.primaryBorder : colors.surfaceBorder,
+                backgroundColor: isFavourite ? colors.primary : colors.surface,
+                borderColor: isFavourite ? colors.primary : colors.surfaceBorder,
               },
             ]}
             onPress={handleToggleFavourite}
@@ -112,8 +112,13 @@ export const RecipeDetailsScreen: React.FC<RecipeDetailsProps> = ({ route, navig
             <Feather
               name="heart"
               size={18}
-              color={isFavourite ? colors.primaryAccent : colors.textPrimary}
+              color={isFavourite ? '#FFFFFF' : colors.textPrimary}
             />
+            {isFavourite && (
+              <View style={[styles.savedCheckBadge, { backgroundColor: colors.accentGreen }]}>
+                <Feather name="check" size={8} color="#FFFFFF" />
+              </View>
+            )}
           </TouchableOpacity>
         ) : null}
       </View>
@@ -394,6 +399,18 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  savedCheckBadge: {
+    position: 'absolute',
+    bottom: 6,
+    right: 6,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
   scrollContent: {
     paddingBottom: spacing.xxxl,

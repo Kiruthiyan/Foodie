@@ -188,15 +188,15 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   headerContainer: {
-    paddingHorizontal: 20,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.xs,
+    paddingHorizontal: 18,
+    paddingTop: spacing.xs,
+    paddingBottom: 4,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: layout.minTouchTarget,
+    minHeight: 44,
   },
   avatarButton: {
     minWidth: layout.minTouchTarget,
@@ -223,16 +223,16 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   titleSection: {
-    marginTop: spacing.xs,
+    marginTop: 4,
   },
   headerSubtitle: {
     fontSize: 11,
     letterSpacing: 0.7,
+    marginBottom: 2,
   },
   headerTitle: {
-    fontSize: 22,
-    lineHeight: 28,
+    fontSize: 24,
+    lineHeight: 30,
     fontWeight: '700',
-    marginTop: 2,
   },
 });

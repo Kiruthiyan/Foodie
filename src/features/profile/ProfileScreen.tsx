@@ -117,7 +117,7 @@ export const ProfileScreen: React.FC = () => {
           <View style={styles.itemContent}>
             <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>Saved Recipes</Text>
             <Text style={[styles.itemDescription, { color: colors.textSecondary }]}>
-              Synced to your account
+              Saved on this device
             </Text>
           </View>
           <Text style={[styles.savedCountBadge, { color: colors.primaryAccent }]}>
@@ -148,7 +148,7 @@ export const ProfileScreen: React.FC = () => {
               <View style={styles.itemContent}>
                 <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>Dark Mode</Text>
                 <Text style={[styles.itemDescription, { color: colors.textSecondary }]}>
-                  {isDark ? 'Dark theme enabled' : 'Light cream theme enabled'}
+                  {isDark ? 'Dark mode enabled' : 'Light mode enabled'}
                 </Text>
               </View>
               <Switch
@@ -205,30 +205,30 @@ const styles = StyleSheet.create({
   },
   profileCard: {
     alignItems: 'center',
-    borderRadius: 20,
+    borderRadius: 16,
     borderWidth: 1,
-    paddingVertical: spacing.xl,
-    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.md,
   },
   avatarContainer: {
-    marginBottom: spacing.sm,
+    marginBottom: spacing.xs,
   },
   avatarImage: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
     borderWidth: 2,
   },
   avatarFallback: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarInitial: {
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: '700',
   },
   userName: {

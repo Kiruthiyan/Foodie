@@ -4,6 +4,7 @@ import {
   Text,
   FlatList,
   StyleSheet,
+  TouchableOpacity,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -11,13 +12,14 @@ import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { CompositeNavigationProp } from '@react-navigation/native';
 import { Feather } from '@expo/vector-icons';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { removeFavouriteRecipe } from './favouritesSlice';
+import { toggleFavouriteRecipe, removeFavouriteRecipe } from './favouritesSlice';
+import { FavouriteRecipe } from './favouritesStorage';
 import { FoodieHeader } from '../../components/FoodieHeader';
 import { RecipeCard } from '../../components/RecipeCard';
 import { EmptyState } from '../../components/States';
 import { RootStackParamList, MainTabParamList } from '../../navigation/types';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme/spacing';
+import { spacing, layout } from '../../theme/spacing';
 
 type FavouritesScreenNavigationProp = CompositeNavigationProp<
   BottomTabNavigationProp<MainTabParamList, 'FavouritesTab'>,
@@ -33,18 +35,37 @@ export const FavouritesScreen: React.FC<FavouritesScreenProps> = ({ navigation }
   const { user } = useAppSelector((state) => state.auth);
   const favourites = useAppSelector((state) => state.favourites.items);
   const { colors } = useTheme();
-  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const [lastRemoved, setLastRemoved] = useState<FavouriteRecipe | null>(null);
 
   useEffect(() => {
-    if (!feedbackMessage) return;
-    const timer = setTimeout(() => setFeedbackMessage(null), 2500);
+    if (!lastRemoved) return;
+    const timer = setTimeout(() => setLastRemoved(null), 4000);
     return () => clearTimeout(timer);
-  }, [feedbackMessage]);
+  }, [lastRemoved]);
 
-  const handleRemove = async (recipeId: string, recipeName: string) => {
+  const handleRemove = async (item: FavouriteRecipe) => {
     if (user?.id) {
-      await dispatch(removeFavouriteRecipe({ recipeId, userId: user.id }));
-      setFeedbackMessage(`Removed "${recipeName}" from favourites`);
+      await dispatch(removeFavouriteRecipe({ recipeId: item.idMeal, userId: user.id }));
+      setLastRemoved(item);
+    }
+  };
+
+  const handleUndo = async () => {
+    if (lastRemoved && user?.id) {
+      const toRestore = lastRemoved;
+      setLastRemoved(null);
+      await dispatch(
+        toggleFavouriteRecipe({
+          recipe: {
+            idMeal: toRestore.idMeal,
+            strMeal: toRestore.strMeal,
+            strMealThumb: toRestore.strMealThumb,
+            strCategory: toRestore.strCategory,
+            strArea: toRestore.strArea,
+          },
+          userId: user.id,
+        })
+      );
     }
   };
 
@@ -60,7 +81,7 @@ export const FavouritesScreen: React.FC<FavouritesScreenProps> = ({ navigation }
     >
       <FoodieHeader subtitle={countSubtitle} title="Favourites" />
 
-      {feedbackMessage && (
+      {lastRemoved && (
         <View
           style={[
             styles.feedbackBanner,
@@ -78,8 +99,16 @@ export const FavouritesScreen: React.FC<FavouritesScreenProps> = ({ navigation }
             style={{ marginRight: 8 }}
           />
           <Text style={[styles.feedbackText, { color: colors.textPrimary }]} numberOfLines={1}>
-            {feedbackMessage}
+            Removed &ldquo;{lastRemoved.strMeal}&rdquo;
           </Text>
+          <TouchableOpacity
+            style={styles.undoButton}
+            onPress={handleUndo}
+            accessibilityRole="button"
+            accessibilityLabel={`Undo removing ${lastRemoved.strMeal}`}
+          >
+            <Text style={[styles.undoText, { color: colors.primaryAccent }]}>Undo</Text>
+          </TouchableOpacity>
         </View>
       )}
 
@@ -108,7 +137,7 @@ export const FavouritesScreen: React.FC<FavouritesScreenProps> = ({ navigation }
                 isFavourite={true}
                 horizontal={true}
                 onPress={() => navigation.navigate('RecipeDetails', { recipeId: item.idMeal })}
-                onToggleFavourite={() => handleRemove(item.idMeal, item.strMeal)}
+                onToggleFavourite={() => handleRemove(item)}
               />
             )}
           />
@@ -136,6 +165,15 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '500',
     flex: 1,
+  },
+  undoButton: {
+    minHeight: layout.minTouchTarget,
+    justifyContent: 'center',
+    paddingHorizontal: 10,
+  },
+  undoText: {
+    fontSize: 13,
+    fontWeight: '700',
   },
   content: {
     flex: 1,
