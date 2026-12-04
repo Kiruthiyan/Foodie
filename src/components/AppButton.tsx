@@ -10,7 +10,8 @@ import {
   StyleProp,
   View,
 } from 'react-native';
-import { colors, radius, typography } from '../theme';
+import { useTheme } from '../theme/ThemeContext';
+import { layout } from '../theme/spacing';
 
 interface AppButtonProps {
   title: string;
@@ -37,6 +38,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
   fullWidth = true,
   accessibilityLabel,
 }) => {
+  const { colors, radius, typography } = useTheme();
   const scale = useRef(new Animated.Value(1)).current;
 
   const handlePressIn = () => {
@@ -62,22 +64,31 @@ export const AppButton: React.FC<AppButtonProps> = ({
 
   const buttonStyles: StyleProp<ViewStyle> = [
     styles.baseButton,
+    { borderRadius: radius.button },
     fullWidth && styles.fullWidth,
-    isPrimary && styles.primaryButton,
-    isSecondary && styles.secondaryButton,
-    isDangerOutline && styles.dangerOutlineButton,
+    isPrimary && { backgroundColor: colors.primary },
+    isSecondary && {
+      backgroundColor: colors.surface,
+      borderWidth: 1.5,
+      borderColor: colors.border,
+    },
+    isDangerOutline && {
+      backgroundColor: colors.surface,
+      borderWidth: 1.5,
+      borderColor: colors.dangerBorder,
+    },
     isText && styles.textButton,
     (disabled || loading) && styles.disabledButton,
     style,
   ];
 
   const labelStyles: StyleProp<TextStyle> = [
-    styles.baseText,
-    isPrimary && styles.primaryText,
-    isSecondary && styles.secondaryText,
-    isDangerOutline && styles.dangerText,
-    isText && styles.linkText,
-    disabled && styles.disabledText,
+    typography.button,
+    isPrimary && { color: colors.textInverse, fontWeight: '700' },
+    isSecondary && { color: colors.textPrimary, fontWeight: '600' },
+    isDangerOutline && { color: colors.danger, fontWeight: '700' },
+    isText && { color: colors.primaryAccent, fontWeight: '700' },
+    disabled && { color: colors.textMuted },
     textStyle,
   ];
 
@@ -85,7 +96,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
     ? colors.textInverse
     : isDangerOutline
     ? colors.danger
-    : colors.primary;
+    : colors.primaryAccent;
 
   return (
     <Animated.View style={[{ transform: [{ scale }] }, fullWidth && styles.fullWidth]}>
@@ -95,6 +106,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
         onPressOut={handlePressOut}
         disabled={disabled || loading}
         accessibilityRole="button"
+        accessibilityState={{ disabled: disabled || loading, busy: loading }}
         accessibilityLabel={accessibilityLabel || title}
         style={buttonStyles}
       >
@@ -116,32 +128,13 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   baseButton: {
-    minHeight: 52,
-    borderRadius: radius.button,
+    minHeight: layout.minTouchTarget,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 20,
   },
-  primaryButton: {
-    backgroundColor: colors.primary,
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  secondaryButton: {
-    backgroundColor: colors.surface,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-  },
-  dangerOutlineButton: {
-    backgroundColor: colors.surface,
-    borderWidth: 1.5,
-    borderColor: colors.dangerBorder,
-  },
   textButton: {
-    minHeight: 44,
+    minHeight: layout.minTouchTarget,
     backgroundColor: 'transparent',
     paddingHorizontal: 8,
   },
@@ -155,28 +148,5 @@ const styles = StyleSheet.create({
   },
   iconWrapper: {
     marginRight: 8,
-  },
-  baseText: {
-    ...typography.button,
-    fontSize: 15,
-  },
-  primaryText: {
-    color: colors.textInverse,
-    fontWeight: '700',
-  },
-  secondaryText: {
-    color: colors.textPrimary,
-    fontWeight: '600',
-  },
-  dangerText: {
-    color: colors.danger,
-    fontWeight: '700',
-  },
-  linkText: {
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  disabledText: {
-    color: colors.textMuted,
   },
 });

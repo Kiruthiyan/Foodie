@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { Text, StyleSheet, Pressable, Animated } from 'react-native';
-import { colors, radius, typography } from '../theme';
+import { Feather } from '@expo/vector-icons';
+import { useTheme } from '../theme/ThemeContext';
 
 interface ChipProps {
   label: string;
@@ -15,6 +16,7 @@ export const Chip: React.FC<ChipProps> = ({
   onPress,
   accessibilityLabel,
 }) => {
+  const { colors, radius, typography } = useTheme();
   const scale = useRef(new Animated.Value(1)).current;
 
   const handlePressIn = () => {
@@ -39,12 +41,31 @@ export const Chip: React.FC<ChipProps> = ({
         onPress={onPress}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
-        style={[styles.chip, selected && styles.chipSelected]}
+        style={[
+          styles.chip,
+          {
+            borderRadius: radius.pill,
+            backgroundColor: selected ? colors.primary : colors.surface,
+            borderColor: selected ? colors.primary : colors.border,
+          },
+        ]}
         accessibilityRole="button"
         accessibilityState={{ selected }}
         accessibilityLabel={accessibilityLabel || `Category ${label}`}
       >
-        <Text style={[styles.label, selected && styles.labelSelected]}>
+        {selected && (
+          <Feather name="check" size={14} color={colors.textInverse} style={styles.checkIcon} />
+        )}
+        <Text
+          style={[
+            typography.bodyBold,
+            styles.label,
+            {
+              color: selected ? colors.textInverse : colors.textSecondary,
+              fontWeight: selected ? '700' : '600',
+            },
+          ]}
+        >
           {label}
         </Text>
       </Pressable>
@@ -54,31 +75,17 @@ export const Chip: React.FC<ChipProps> = ({
 
 const styles = StyleSheet.create({
   chip: {
-    minHeight: 38,
+    flexDirection: 'row',
+    minHeight: 44,
     paddingHorizontal: 16,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surface,
-    borderWidth: 1.5,
-    borderColor: colors.border,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  chipSelected: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 5,
-    elevation: 3,
+  checkIcon: {
+    marginRight: 6,
   },
   label: {
-    ...typography.bodyBold,
     fontSize: 13,
-    color: colors.textSecondary,
-  },
-  labelSelected: {
-    color: colors.textInverse,
-    fontWeight: '700',
   },
 });

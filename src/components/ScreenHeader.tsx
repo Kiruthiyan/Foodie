@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { colors, typography } from '../theme';
+import { useTheme } from '../theme/ThemeContext';
+import { layout } from '../theme/spacing';
 
 interface ScreenHeaderProps {
   caption?: string;
@@ -20,11 +21,17 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   onAvatarPress,
   rightAction,
 }) => {
+  const { colors, typography } = useTheme();
+
   return (
-    <View style={styles.header}>
+    <View style={[styles.header, { backgroundColor: colors.background }]}>
       <View style={styles.textContainer}>
-        {caption ? <Text style={styles.caption}>{caption}</Text> : null}
-        <Text style={styles.title} numberOfLines={1}>
+        {caption ? (
+          <Text style={[typography.caption, styles.caption, { color: colors.textSecondary }]}>
+            {caption}
+          </Text>
+        ) : null}
+        <Text style={[typography.h1, { color: colors.textPrimary }]} numberOfLines={1}>
           {title}
         </Text>
       </View>
@@ -36,13 +43,23 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
           activeOpacity={0.8}
           accessibilityRole="button"
           accessibilityLabel="Profile"
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
           {avatarUrl ? (
-            <Image source={{ uri: avatarUrl }} style={styles.avatarImage} />
+            <Image
+              source={{ uri: avatarUrl }}
+              style={[styles.avatarImage, { borderColor: colors.surfaceBorder }]}
+            />
           ) : (
-            <View style={styles.avatarFallback}>
-              <Feather name="user" size={18} color={colors.primary} />
+            <View
+              style={[
+                styles.avatarFallback,
+                {
+                  backgroundColor: colors.primarySoft,
+                  borderColor: colors.primaryBorder,
+                },
+              ]}
+            >
+              <Feather name="user" size={18} color={colors.primaryAccent} />
             </View>
           )}
         </TouchableOpacity>
@@ -61,42 +78,33 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 8,
-    minHeight: 56,
+    minHeight: layout.headerHeight,
   },
   textContainer: {
     flex: 1,
     paddingRight: 12,
   },
   caption: {
-    ...typography.caption,
-    color: colors.textSecondary,
     marginBottom: 4,
   },
-  title: {
-    ...typography.h1,
-    color: colors.textPrimary,
-  },
   avatarButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    minWidth: layout.minTouchTarget,
+    minHeight: layout.minTouchTarget,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarImage: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    borderWidth: 2,
-    borderColor: colors.surface,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1.5,
   },
   avatarFallback: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: colors.primarySoft,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     borderWidth: 1.5,
-    borderColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
   },

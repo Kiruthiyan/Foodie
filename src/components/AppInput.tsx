@@ -9,7 +9,8 @@ import {
   ViewStyle,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { colors, radius, typography } from '../theme';
+import { useTheme } from '../theme/ThemeContext';
+import { layout } from '../theme/spacing';
 
 interface AppInputProps extends TextInputProps {
   label?: string;
@@ -27,29 +28,41 @@ export const AppInput: React.FC<AppInputProps> = ({
   containerStyle,
   ...props
 }) => {
+  const { colors, radius, typography } = useTheme();
   const [showPassword, setShowPassword] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
 
   return (
     <View style={[styles.wrapper, containerStyle]}>
-      {label && <Text style={styles.label}>{label}</Text>}
+      {label && (
+        <Text style={[typography.caption, styles.label, { color: colors.textPrimary }]}>
+          {label}
+        </Text>
+      )}
       <View
         style={[
           styles.inputContainer,
-          isFocused && styles.inputFocused,
-          !!error && styles.inputError,
+          {
+            backgroundColor: error ? colors.dangerLight : colors.surface,
+            borderColor: error
+              ? colors.danger
+              : isFocused
+              ? colors.primaryAccent
+              : colors.border,
+            borderRadius: radius.input,
+          },
         ]}
       >
         {icon && (
           <Feather
             name={icon}
             size={18}
-            color={error ? colors.danger : isFocused ? colors.primary : colors.textMuted}
+            color={error ? colors.danger : isFocused ? colors.primaryAccent : colors.textMuted}
             style={styles.leadingIcon}
           />
         )}
         <TextInput
-          style={styles.textInput}
+          style={[typography.body, styles.textInput, { color: colors.textPrimary }]}
           placeholderTextColor={colors.textMuted}
           secureTextEntry={isPassword && !showPassword}
           onFocus={() => setIsFocused(true)}
@@ -62,12 +75,11 @@ export const AppInput: React.FC<AppInputProps> = ({
             onPress={() => setShowPassword((prev) => !prev)}
             accessibilityRole="button"
             accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
             <Feather
               name={showPassword ? 'eye-off' : 'eye'}
               size={18}
-              color={colors.textMuted}
+              color={colors.textSecondary}
             />
           </TouchableOpacity>
         )}
@@ -75,7 +87,7 @@ export const AppInput: React.FC<AppInputProps> = ({
       {error ? (
         <View style={styles.errorRow}>
           <Feather name="alert-circle" size={13} color={colors.danger} style={{ marginRight: 4 }} />
-          <Text style={styles.errorText}>{error}</Text>
+          <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text>
         </View>
       ) : null}
     </View>
@@ -88,41 +100,28 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   label: {
-    ...typography.caption,
-    color: colors.textPrimary,
     marginBottom: 6,
     marginLeft: 2,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radius.input,
-    minHeight: 52,
-    paddingHorizontal: 16,
-  },
-  inputFocused: {
-    borderColor: colors.primary,
-  },
-  inputError: {
-    borderColor: colors.danger,
-    backgroundColor: colors.dangerLight,
+    minHeight: 50,
+    paddingLeft: 14,
+    paddingRight: 6,
   },
   leadingIcon: {
-    marginRight: 12,
+    marginRight: 10,
   },
   textInput: {
     flex: 1,
-    ...typography.body,
-    color: colors.textPrimary,
-    minHeight: 48,
+    minHeight: layout.minTouchTarget,
     paddingVertical: 10,
   },
   eyeToggle: {
-    width: 36,
-    height: 36,
+    minWidth: layout.minTouchTarget,
+    minHeight: layout.minTouchTarget,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -135,6 +134,5 @@ const styles = StyleSheet.create({
   errorText: {
     fontSize: 12,
     fontWeight: '500',
-    color: colors.danger,
   },
 });
