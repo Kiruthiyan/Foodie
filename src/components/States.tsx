@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Animated } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '../theme/ThemeContext';
 import { spacing, layout } from '../theme/spacing';
@@ -110,10 +110,33 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
 
 export const RecipeSkeletonGrid: React.FC<{ count?: number }> = ({ count = 4 }) => {
   const { colors, radius } = useTheme();
+  const pulseAnim = useRef(new Animated.Value(0.5)).current;
   const items = Array.from({ length: count }, (_, idx) => idx);
 
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnim, {
+          toValue: 0.9,
+          duration: 750,
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulseAnim, {
+          toValue: 0.5,
+          duration: 750,
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulseAnim]);
+
   return (
-    <View style={styles.skeletonGrid} accessibilityLabel="Loading recipes">
+    <Animated.View
+      style={[styles.skeletonGrid, { opacity: pulseAnim }]}
+      accessibilityLabel="Loading recipes"
+    >
       {items.map((idx) => (
         <View
           key={idx}
@@ -134,7 +157,7 @@ export const RecipeSkeletonGrid: React.FC<{ count?: number }> = ({ count = 4 }) 
           </View>
         </View>
       ))}
-    </View>
+    </Animated.View>
   );
 };
 

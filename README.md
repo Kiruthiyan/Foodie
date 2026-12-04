@@ -82,7 +82,7 @@ npx expo start --web
 
 ### Running Verification & Tests
 ```bash
-# Run automated Jest test suite (32 unit & component tests across 5 suites)
+# Run automated Jest test suite (37 unit & component tests across 6 suites)
 npm test
 
 # Run TypeScript compilation check
@@ -210,7 +210,7 @@ For asynchronous recipe discovery, **Redux Toolkit's RTK Query** was selected ov
 | **State Management & Persistence**| 15 | ✅ Completed | Redux Toolkit + RTK Query, per-user AsyncStorage persistence, cross-screen synchronization |
 | **Twist Feature: Smart Search** | 10 | ✅ Completed | Debounced input (350ms), category chips with 'All', multi-criteria filtering, empty states |
 | **UI/UX & Responsiveness** | 10 | ✅ Completed | Warm cream / dark espresso surfaces, tomato red & basil green, Feather icons, >=48dp touch targets |
-| **Code Quality & Testing** | 15 | ✅ Completed | Strict TypeScript, feature-based folders, ESLint passing (0 errors), 32 Jest tests across 5 suites |
+| **Code Quality & Testing** | 15 | ✅ Completed | Strict TypeScript, feature-based folders, ESLint passing (0 errors), 37 Jest tests across 6 suites |
 | **Git History & Documentation** | 5 | ✅ Completed | Feature-based commits, comprehensive README.md, Key Decisions, AI_USAGE.md |
 | **Demo Video** | 5 | ⏳ Manual | 3-minute demo script ready; requires screen recording on device/emulator |
 | **Bonus: Persistent Dark Mode** | 5 | ✅ Completed | Profile toggle, `ThemeProvider`, React Navigation theme sync, `AsyncStorage` persistence |

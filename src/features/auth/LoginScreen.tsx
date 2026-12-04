@@ -10,46 +10,82 @@ import {
   Platform,
   ScrollView,
   ImageBackground,
+  Alert,
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { loginUser, clearAuthError } from './authSlice';
+import { authService } from './authService';
 import { FoodieLogo } from '../../components/FoodieHeader';
-import { validateUsername, validatePassword } from '../../utils/validation';
+import {
+  validateUsername,
+  validatePassword,
+  validateEmail,
+  validateName,
+} from '../../utils/validation';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing, layout } from '../../theme/spacing';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const heroFoodImage = require('../../../assets/hero_food.jpg');
 
-interface LoginScreenProps {
-  navigation: {
-    navigate: (screen: string) => void;
-  };
-}
+type AuthMode = 'signin' | 'signup';
 
-export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
+export const LoginScreen: React.FC = () => {
   const dispatch = useAppDispatch();
-  const { isLoading, error } = useAppSelector((state) => state.auth);
+  const { isLoading: isLoginLoading, error: authError } = useAppSelector((state) => state.auth);
   const { colors } = useTheme();
   const { height: screenHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
 
+  const [mode, setMode] = useState<AuthMode>('signin');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [email, setEmail] = useState('');
   const [username, setUsername] = useState('emilys');
   const [password, setPassword] = useState('emilyspass');
   const [showPassword, setShowPassword] = useState(false);
   const [showDemoAccounts, setShowDemoAccounts] = useState(false);
 
+  const [isRegisterLoading, setIsRegisterLoading] = useState(false);
+  const [registerError, setRegisterError] = useState<string | null>(null);
   const [touched, setTouched] = useState({ username: false, password: false });
   const [submitted, setSubmitted] = useState(false);
 
-  const usernameError = touched.username || submitted ? validateUsername(username) : undefined;
-  const passwordError = touched.password || submitted ? validatePassword(password) : undefined;
+  const isSignUp = mode === 'signup';
+  const isBusy = isLoginLoading || isRegisterLoading;
+  const activeError = isSignUp ? registerError : authError;
+
+  const firstNameError =
+    isSignUp && submitted ? validateName(firstName, 'First name') : undefined;
+  const lastNameError =
+    isSignUp && submitted ? validateName(lastName, 'Last name') : undefined;
+  const emailError = isSignUp && submitted ? validateEmail(email) : undefined;
+  const usernameError =
+    touched.username || submitted ? validateUsername(username) : undefined;
+  const passwordError =
+    touched.password || submitted ? validatePassword(password) : undefined;
+
+  const handleSwitchMode = (nextMode: AuthMode) => {
+    if (nextMode === mode) return;
+    setMode(nextMode);
+    setSubmitted(false);
+    setTouched({ username: false, password: false });
+    setRegisterError(null);
+    dispatch(clearAuthError());
+    if (nextMode === 'signup') {
+      setUsername('');
+      setPassword('');
+    } else if (!username) {
+      setUsername('emilys');
+      setPassword('emilyspass');
+    }
+  };
 
   const handleLogin = async () => {
-    if (isLoading) return;
+    if (isBusy) return;
     setSubmitted(true);
     const uErr = validateUsername(username);
     const pErr = validatePassword(password);
@@ -60,6 +96,52 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
     await dispatch(loginUser({ username: username.trim(), password }));
   };
 
+  const handleRegister = async () => {
+    if (isBusy) return;
+    setSubmitted(true);
+    setRegisterError(null);
+
+    const fErr = validateName(firstName, 'First name');
+    const lErr = validateName(lastName, 'Last name');
+    const uErr = validateUsername(username);
+    const eErr = validateEmail(email);
+    const pErr = validatePassword(password);
+
+    if (fErr || lErr || uErr || eErr || pErr) {
+      return;
+    }
+
+    try {
+      setIsRegisterLoading(true);
+      await authService.register({
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        username: username.trim(),
+        email: email.trim(),
+        password,
+      });
+      setIsRegisterLoading(false);
+      Alert.alert(
+        'Simulated Registration Complete',
+        'DummyJSON accepted the mock registration request, but does not save new accounts on its server. Please sign in with a demo account.',
+        [
+          {
+            text: 'Sign In',
+            onPress: () => {
+              setUsername('emilys');
+              setPassword('emilyspass');
+              handleSwitchMode('signin');
+            },
+          },
+        ]
+      );
+    } catch (err: unknown) {
+      setIsRegisterLoading(false);
+      const msg = err instanceof Error ? err.message : 'Registration failed';
+      setRegisterError(msg);
+    }
+  };
+
   const handleSelectDemo = (demoUser: string, demoPass: string) => {
     setUsername(demoUser);
     setPassword(demoPass);
@@ -68,7 +150,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
     dispatch(clearAuthError());
   };
 
-  const heroHeight = Math.min(Math.max(screenHeight * 0.2, 128), 180);
+  const heroHeight = Math.min(Math.max(screenHeight * 0.19, 120), 170);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -90,9 +172,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
           >
             <View style={[styles.heroOverlay, { backgroundColor: colors.overlay }]}>
               <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeHeader}>
-                <View style={styles.brandContainer}>
-                  <FoodieLogo size="large" showTagline={true} onDarkBackground={true} />
-                </View>
+                <FoodieLogo size="large" showTagline={true} onDarkBackground={true} />
               </SafeAreaView>
             </View>
           </ImageBackground>
@@ -107,13 +187,90 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
               },
             ]}
           >
-            <Text style={[styles.welcomeTitle, { color: colors.textPrimary }]}>Welcome back</Text>
+            {/* Segmented Mode Switcher */}
+            <View
+              style={[
+                styles.modeSwitcher,
+                {
+                  backgroundColor: colors.backgroundSecondary,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              <TouchableOpacity
+                style={[
+                  styles.modeTab,
+                  !isSignUp && { backgroundColor: colors.surface },
+                ]}
+                onPress={() => handleSwitchMode('signin')}
+                accessibilityRole="button"
+                accessibilityState={{ selected: !isSignUp }}
+                accessibilityLabel="Sign In mode"
+              >
+                <Text
+                  style={[
+                    styles.modeTabText,
+                    { color: !isSignUp ? colors.primaryAccent : colors.textSecondary },
+                  ]}
+                >
+                  Sign In
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[
+                  styles.modeTab,
+                  isSignUp && { backgroundColor: colors.surface },
+                ]}
+                onPress={() => handleSwitchMode('signup')}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSignUp }}
+                accessibilityLabel="Sign Up mode"
+              >
+                <Text
+                  style={[
+                    styles.modeTabText,
+                    { color: isSignUp ? colors.primaryAccent : colors.textSecondary },
+                  ]}
+                >
+                  Sign Up
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <Text style={[styles.welcomeTitle, { color: colors.textPrimary }]}>
+              {isSignUp ? 'Create account' : 'Welcome back'}
+            </Text>
             <Text style={[styles.welcomeSubtitle, { color: colors.textSecondary }]}>
-              Sign in to discover recipes and save your favourites.
+              {isSignUp
+                ? 'Test account registration against DummyJSON.'
+                : 'Sign in to discover recipes and save your favourites.'}
             </Text>
 
+            {isSignUp && (
+              <View
+                style={[
+                  styles.infoBanner,
+                  {
+                    backgroundColor: colors.accentAmberBg,
+                    borderColor: colors.border,
+                  },
+                ]}
+              >
+                <Feather
+                  name="info"
+                  size={15}
+                  color={colors.accentAmber}
+                  style={{ marginRight: 8, marginTop: 1 }}
+                />
+                <Text style={[styles.infoBannerText, { color: colors.textPrimary }]}>
+                  Demo mode: DummyJSON simulates registration without saving accounts. Use a demo account to sign in.
+                </Text>
+              </View>
+            )}
+
             {/* Global Error Banner */}
-            {error && (
+            {activeError && (
               <View
                 style={[
                   styles.errorBanner,
@@ -130,11 +287,86 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                   color={colors.error}
                   style={{ marginRight: 8 }}
                 />
-                <Text style={[styles.errorBannerText, { color: colors.error }]}>{error}</Text>
+                <Text style={[styles.errorBannerText, { color: colors.error }]}>
+                  {activeError}
+                </Text>
               </View>
             )}
 
-            {/* Username Input */}
+            {/* First & Last Name (Sign Up only) */}
+            {isSignUp && (
+              <View style={styles.nameRow}>
+                <View style={[styles.inputContainer, { flex: 1 }]}>
+                  <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>First name</Text>
+                  <View
+                    style={[
+                      styles.pillInputBox,
+                      {
+                        backgroundColor: colors.surface,
+                        borderColor: firstNameError ? colors.error : colors.surfaceBorder,
+                      },
+                      !!firstNameError && { backgroundColor: colors.errorLight },
+                    ]}
+                  >
+                    <TextInput
+                      style={[styles.textInputField, { color: colors.textPrimary }]}
+                      value={firstName}
+                      onChangeText={(text) => {
+                        setFirstName(text);
+                        if (registerError) setRegisterError(null);
+                      }}
+                      placeholder="First name"
+                      placeholderTextColor={colors.textMuted}
+                      accessibilityLabel="First Name"
+                    />
+                  </View>
+                  {firstNameError ? (
+                    <View style={styles.errorRow}>
+                      <Feather name="alert-circle" size={12} color={colors.error} style={{ marginRight: 4 }} />
+                      <Text style={[styles.fieldErrorText, { color: colors.error }]}>
+                        {firstNameError}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+
+                <View style={[styles.inputContainer, { flex: 1 }]}>
+                  <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>Last name</Text>
+                  <View
+                    style={[
+                      styles.pillInputBox,
+                      {
+                        backgroundColor: colors.surface,
+                        borderColor: lastNameError ? colors.error : colors.surfaceBorder,
+                      },
+                      !!lastNameError && { backgroundColor: colors.errorLight },
+                    ]}
+                  >
+                    <TextInput
+                      style={[styles.textInputField, { color: colors.textPrimary }]}
+                      value={lastName}
+                      onChangeText={(text) => {
+                        setLastName(text);
+                        if (registerError) setRegisterError(null);
+                      }}
+                      placeholder="Last name"
+                      placeholderTextColor={colors.textMuted}
+                      accessibilityLabel="Last Name"
+                    />
+                  </View>
+                  {lastNameError ? (
+                    <View style={styles.errorRow}>
+                      <Feather name="alert-circle" size={12} color={colors.error} style={{ marginRight: 4 }} />
+                      <Text style={[styles.fieldErrorText, { color: colors.error }]}>
+                        {lastNameError}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+              </View>
+            )}
+
+            {/* Username */}
             <View style={styles.inputContainer}>
               <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>Username</Text>
               <View
@@ -158,7 +390,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                   value={username}
                   onChangeText={(text) => {
                     setUsername(text);
-                    if (error) dispatch(clearAuthError());
+                    if (authError) dispatch(clearAuthError());
+                    if (registerError) setRegisterError(null);
                   }}
                   onBlur={() => setTouched((prev) => ({ ...prev, username: true }))}
                   placeholder="Enter username"
@@ -171,12 +404,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
               </View>
               {usernameError ? (
                 <View style={styles.errorRow}>
-                  <Feather
-                    name="alert-circle"
-                    size={13}
-                    color={colors.error}
-                    style={{ marginRight: 4 }}
-                  />
+                  <Feather name="alert-circle" size={13} color={colors.error} style={{ marginRight: 4 }} />
                   <Text style={[styles.fieldErrorText, { color: colors.error }]}>
                     {usernameError}
                   </Text>
@@ -184,7 +412,52 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
               ) : null}
             </View>
 
-            {/* Password Input */}
+            {/* Email (Sign Up only) */}
+            {isSignUp && (
+              <View style={styles.inputContainer}>
+                <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>Email</Text>
+                <View
+                  style={[
+                    styles.pillInputBox,
+                    {
+                      backgroundColor: colors.surface,
+                      borderColor: emailError ? colors.error : colors.surfaceBorder,
+                    },
+                    !!emailError && { backgroundColor: colors.errorLight },
+                  ]}
+                >
+                  <Feather
+                    name="mail"
+                    size={18}
+                    color={emailError ? colors.error : colors.textMuted}
+                    style={styles.inputLeftIcon}
+                  />
+                  <TextInput
+                    style={[styles.textInputField, { color: colors.textPrimary }]}
+                    value={email}
+                    onChangeText={(text) => {
+                      setEmail(text);
+                      if (registerError) setRegisterError(null);
+                    }}
+                    placeholder="Email address"
+                    placeholderTextColor={colors.textMuted}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    accessibilityLabel="Email Address"
+                  />
+                </View>
+                {emailError ? (
+                  <View style={styles.errorRow}>
+                    <Feather name="alert-circle" size={13} color={colors.error} style={{ marginRight: 4 }} />
+                    <Text style={[styles.fieldErrorText, { color: colors.error }]}>
+                      {emailError}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+            )}
+
+            {/* Password */}
             <View style={styles.inputContainer}>
               <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>Password</Text>
               <View
@@ -208,14 +481,15 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                   value={password}
                   onChangeText={(text) => {
                     setPassword(text);
-                    if (error) dispatch(clearAuthError());
+                    if (authError) dispatch(clearAuthError());
+                    if (registerError) setRegisterError(null);
                   }}
                   onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
                   placeholder="Enter password"
                   placeholderTextColor={colors.textMuted}
                   secureTextEntry={!showPassword}
                   returnKeyType="done"
-                  onSubmitEditing={handleLogin}
+                  onSubmitEditing={isSignUp ? handleRegister : handleLogin}
                   accessibilityLabel="Password"
                 />
                 <TouchableOpacity
@@ -233,12 +507,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
               </View>
               {passwordError ? (
                 <View style={styles.errorRow}>
-                  <Feather
-                    name="alert-circle"
-                    size={13}
-                    color={colors.error}
-                    style={{ marginRight: 4 }}
-                  />
+                  <Feather name="alert-circle" size={13} color={colors.error} style={{ marginRight: 4 }} />
                   <Text style={[styles.fieldErrorText, { color: colors.error }]}>
                     {passwordError}
                   </Text>
@@ -246,142 +515,131 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
               ) : null}
             </View>
 
-            {/* Log in Button */}
+            {/* Primary Action Button */}
             <TouchableOpacity
               style={[
-                styles.logInButton,
+                styles.primaryButton,
                 {
                   backgroundColor: colors.primary,
-                  opacity: isLoading ? 0.75 : 1,
+                  opacity: isBusy ? 0.75 : 1,
                 },
               ]}
-              onPress={handleLogin}
-              disabled={isLoading}
+              onPress={isSignUp ? handleRegister : handleLogin}
+              disabled={isBusy}
               activeOpacity={0.88}
               accessibilityRole="button"
-              accessibilityState={{ busy: isLoading, disabled: isLoading }}
-              accessibilityLabel="Log in"
+              accessibilityState={{ busy: isBusy, disabled: isBusy }}
+              accessibilityLabel={isSignUp ? 'Simulate registration' : 'Log in'}
             >
-              {isLoading ? (
+              {isBusy ? (
                 <View style={styles.loadingBtnRow}>
                   <ActivityIndicator color={colors.textInverse} size="small" />
-                  <Text style={[styles.logInButtonText, { color: colors.textInverse, marginLeft: 8 }]}>
-                    Signing in...
+                  <Text style={[styles.primaryButtonText, { color: colors.textInverse, marginLeft: 8 }]}>
+                    {isSignUp ? 'Submitting...' : 'Signing in...'}
                   </Text>
                 </View>
               ) : (
-                <Text style={[styles.logInButtonText, { color: colors.textInverse }]}>Log in</Text>
+                <Text style={[styles.primaryButtonText, { color: colors.textInverse }]}>
+                  {isSignUp ? 'Simulate registration' : 'Log in'}
+                </Text>
               )}
             </TouchableOpacity>
 
-            {/* Compact Expandable Demo Accounts */}
-            <View style={styles.demoSection}>
-              <TouchableOpacity
-                style={styles.demoToggleRow}
-                onPress={() => setShowDemoAccounts((prev) => !prev)}
-                activeOpacity={0.75}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: showDemoAccounts }}
-                accessibilityLabel="Toggle demo accounts"
-              >
-                <Text style={[styles.demoLabel, { color: colors.textSecondary }]}>
-                  Demo accounts
-                </Text>
-                <Feather
-                  name={showDemoAccounts ? 'chevron-up' : 'chevron-down'}
-                  size={15}
-                  color={colors.textSecondary}
-                />
-              </TouchableOpacity>
-              {showDemoAccounts && (
-                <View style={styles.demoChipsRow}>
-                  <TouchableOpacity
-                    style={[
-                      styles.demoChip,
-                      {
-                        backgroundColor:
-                          username === 'emilys' ? colors.primarySoft : colors.surface,
-                        borderColor:
-                          username === 'emilys' ? colors.primaryBorder : colors.border,
-                      },
-                    ]}
-                    onPress={() => handleSelectDemo('emilys', 'emilyspass')}
-                    activeOpacity={0.8}
-                    accessibilityRole="button"
-                    accessibilityLabel="Use Emily demo account emilys"
-                  >
-                    <Feather
-                      name="user-check"
-                      size={14}
-                      color={username === 'emilys' ? colors.primaryAccent : colors.textSecondary}
-                      style={{ marginRight: 6 }}
-                    />
-                    <Text
+            {/* Compact Expandable Demo Accounts (Sign In mode) */}
+            {!isSignUp && (
+              <View style={styles.demoSection}>
+                <TouchableOpacity
+                  style={styles.demoToggleRow}
+                  onPress={() => setShowDemoAccounts((prev) => !prev)}
+                  activeOpacity={0.75}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: showDemoAccounts }}
+                  accessibilityLabel="Toggle demo accounts"
+                >
+                  <Text style={[styles.demoLabel, { color: colors.textSecondary }]}>
+                    Demo accounts
+                  </Text>
+                  <Feather
+                    name={showDemoAccounts ? 'chevron-up' : 'chevron-down'}
+                    size={15}
+                    color={colors.textSecondary}
+                  />
+                </TouchableOpacity>
+                {showDemoAccounts && (
+                  <View style={styles.demoChipsRow}>
+                    <TouchableOpacity
                       style={[
-                        styles.demoChipText,
+                        styles.demoChip,
                         {
-                          color:
-                            username === 'emilys' ? colors.primaryAccent : colors.textSecondary,
+                          backgroundColor:
+                            username === 'emilys' ? colors.primarySoft : colors.surface,
+                          borderColor:
+                            username === 'emilys' ? colors.primaryBorder : colors.border,
                         },
                       ]}
+                      onPress={() => handleSelectDemo('emilys', 'emilyspass')}
+                      activeOpacity={0.8}
+                      accessibilityRole="button"
+                      accessibilityLabel="Use Emily demo account emilys"
                     >
-                      emilys
-                    </Text>
-                  </TouchableOpacity>
+                      <Feather
+                        name="user-check"
+                        size={14}
+                        color={username === 'emilys' ? colors.primaryAccent : colors.textSecondary}
+                        style={{ marginRight: 6 }}
+                      />
+                      <Text
+                        style={[
+                          styles.demoChipText,
+                          {
+                            color:
+                              username === 'emilys' ? colors.primaryAccent : colors.textSecondary,
+                          },
+                        ]}
+                      >
+                        emilys
+                      </Text>
+                    </TouchableOpacity>
 
-                  <TouchableOpacity
-                    style={[
-                      styles.demoChip,
-                      {
-                        backgroundColor:
-                          username === 'michaelw' ? colors.primarySoft : colors.surface,
-                        borderColor:
-                          username === 'michaelw' ? colors.primaryBorder : colors.border,
-                      },
-                    ]}
-                    onPress={() => handleSelectDemo('michaelw', 'michaelwpass')}
-                    activeOpacity={0.8}
-                    accessibilityRole="button"
-                    accessibilityLabel="Use Michael demo account michaelw"
-                  >
-                    <Feather
-                      name="user-check"
-                      size={14}
-                      color={
-                        username === 'michaelw' ? colors.primaryAccent : colors.textSecondary
-                      }
-                      style={{ marginRight: 6 }}
-                    />
-                    <Text
+                    <TouchableOpacity
                       style={[
-                        styles.demoChipText,
+                        styles.demoChip,
                         {
-                          color:
-                            username === 'michaelw' ? colors.primaryAccent : colors.textSecondary,
+                          backgroundColor:
+                            username === 'michaelw' ? colors.primarySoft : colors.surface,
+                          borderColor:
+                            username === 'michaelw' ? colors.primaryBorder : colors.border,
                         },
                       ]}
+                      onPress={() => handleSelectDemo('michaelw', 'michaelwpass')}
+                      activeOpacity={0.8}
+                      accessibilityRole="button"
+                      accessibilityLabel="Use Michael demo account michaelw"
                     >
-                      michaelw
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-            </View>
-
-            {/* Register Footer */}
-            <View style={styles.registerFooterRow}>
-              <Text style={[styles.newHereText, { color: colors.textSecondary }]}>New here? </Text>
-              <TouchableOpacity
-                style={styles.registerLinkTouch}
-                onPress={() => navigation.navigate('Register')}
-                accessibilityRole="button"
-                accessibilityLabel="Create an account"
-              >
-                <Text style={[styles.createAccountLink, { color: colors.primaryAccent }]}>
-                  Create an account
-                </Text>
-              </TouchableOpacity>
-            </View>
+                      <Feather
+                        name="user-check"
+                        size={14}
+                        color={
+                          username === 'michaelw' ? colors.primaryAccent : colors.textSecondary
+                        }
+                        style={{ marginRight: 6 }}
+                      />
+                      <Text
+                        style={[
+                          styles.demoChipText,
+                          {
+                            color:
+                              username === 'michaelw' ? colors.primaryAccent : colors.textSecondary,
+                          },
+                        ]}
+                      >
+                        michaelw
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+              </View>
+            )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -413,10 +671,7 @@ const styles = StyleSheet.create({
   },
   safeHeader: {
     paddingHorizontal: spacing.xl,
-    paddingBottom: spacing.xxl,
-  },
-  brandContainer: {
-    paddingVertical: spacing.xs,
+    paddingBottom: spacing.xl,
   },
   bottomSheet: {
     flex: 1,
@@ -424,10 +679,28 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 24,
     marginTop: -20,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
+    paddingTop: spacing.md,
+  },
+  modeSwitcher: {
+    flexDirection: 'row',
+    borderRadius: 14,
+    borderWidth: 1,
+    padding: 4,
+    marginBottom: spacing.md,
+  },
+  modeTab: {
+    flex: 1,
+    minHeight: 40,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modeTabText: {
+    fontSize: 14,
+    fontWeight: '700',
   },
   welcomeTitle: {
-    fontSize: 24,
+    fontSize: 23,
     fontWeight: '700',
     letterSpacing: -0.3,
     marginBottom: 4,
@@ -436,6 +709,19 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     marginBottom: spacing.md,
+  },
+  infoBanner: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  infoBannerText: {
+    fontSize: 12,
+    lineHeight: 17,
+    flex: 1,
   },
   errorBanner: {
     flexDirection: 'row',
@@ -450,13 +736,17 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     flex: 1,
   },
+  nameRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
   inputContainer: {
-    marginBottom: spacing.md,
+    marginBottom: spacing.sm,
   },
   inputLabel: {
     fontSize: 13,
     fontWeight: '600',
-    marginBottom: 6,
+    marginBottom: 5,
     marginLeft: 2,
   },
   pillInputBox: {
@@ -464,7 +754,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1.5,
     borderRadius: 14,
-    minHeight: 50,
+    minHeight: 48,
     paddingLeft: spacing.md,
     paddingRight: spacing.xs,
   },
@@ -476,7 +766,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '500',
     minHeight: 48,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.xs,
   },
   eyeToggle: {
     minWidth: layout.minTouchTarget,
@@ -487,26 +777,26 @@ const styles = StyleSheet.create({
   errorRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 6,
+    marginTop: 4,
     marginLeft: 4,
   },
   fieldErrorText: {
     fontSize: 12,
     fontWeight: '500',
   },
-  logInButton: {
-    minHeight: 52,
-    borderRadius: 26,
+  primaryButton: {
+    minHeight: 50,
+    borderRadius: 25,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: spacing.sm,
-    marginBottom: spacing.lg,
+    marginBottom: spacing.sm,
   },
   loadingBtnRow: {
     flexDirection: 'row',
     alignItems: 'center',
   },
-  logInButtonText: {
+  primaryButtonText: {
     fontSize: 16,
     fontWeight: '700',
   },
@@ -544,24 +834,5 @@ const styles = StyleSheet.create({
   demoChipText: {
     fontSize: 13,
     fontWeight: '600',
-  },
-  registerFooterRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: spacing.xs,
-  },
-  newHereText: {
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  registerLinkTouch: {
-    minHeight: layout.minTouchTarget,
-    justifyContent: 'center',
-    paddingHorizontal: 4,
-  },
-  createAccountLink: {
-    fontSize: 14,
-    fontWeight: '700',
   },
 });

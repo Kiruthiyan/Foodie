@@ -1,5 +1,5 @@
-import React from 'react';
-import { Platform, View, StyleSheet } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Platform, View, StyleSheet, Animated } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
@@ -23,6 +23,39 @@ const getTabIcon = (routeName: keyof MainTabParamList): keyof typeof Feather.gly
     case 'ProfileTab':
       return 'user';
   }
+};
+
+const TabIcon: React.FC<{
+  name: keyof typeof Feather.glyphMap;
+  color: string;
+  focused: boolean;
+  indicatorColor: string;
+}> = ({ name, color, focused, indicatorColor }) => {
+  const scaleAnim = useRef(new Animated.Value(focused ? 1 : 0)).current;
+
+  useEffect(() => {
+    Animated.timing(scaleAnim, {
+      toValue: focused ? 1 : 0,
+      duration: 180,
+      useNativeDriver: true,
+    }).start();
+  }, [focused, scaleAnim]);
+
+  return (
+    <View style={styles.iconContainer}>
+      <Animated.View
+        style={[
+          styles.activeIndicator,
+          {
+            backgroundColor: indicatorColor,
+            opacity: scaleAnim,
+            transform: [{ scaleX: scaleAnim }],
+          },
+        ]}
+      />
+      <Feather name={name} size={focused ? 20 : 19} color={color} />
+    </View>
+  );
 };
 
 export const MainTabNavigator: React.FC = () => {
@@ -55,16 +88,12 @@ export const MainTabNavigator: React.FC = () => {
           marginTop: 2,
         },
         tabBarIcon: ({ color, focused }) => (
-          <View style={styles.iconContainer}>
-            {focused && (
-              <View style={[styles.activeIndicator, { backgroundColor: colors.tabActive }]} />
-            )}
-            <Feather
-              name={getTabIcon(route.name)}
-              size={focused ? 20 : 19}
-              color={color}
-            />
-          </View>
+          <TabIcon
+            name={getTabIcon(route.name)}
+            color={color}
+            focused={focused}
+            indicatorColor={colors.tabActive}
+          />
         ),
       })}
     >
