@@ -1,7 +1,15 @@
 import React from 'react';
-import { StyleSheet, Platform } from 'react-native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Platform,
+} from 'react-native';
+import {
+  createBottomTabNavigator,
+  BottomTabBarProps,
+} from '@react-navigation/bottom-tabs';
 import { Feather } from '@expo/vector-icons';
 import { HomeScreen } from '../features/recipes/HomeScreen';
 import { SearchScreen } from '../features/search/SearchScreen';
@@ -10,100 +18,173 @@ import { ProfileScreen } from '../features/profile/ProfileScreen';
 import { MainTabParamList } from './types';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
-import { layout } from '../theme/spacing';
+import { radius, shadow } from '../theme';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
-export const MainTabNavigator: React.FC = () => {
-  const insets = useSafeAreaInsets();
-  const bottomPadding = Math.max(insets.bottom, 10);
+const getTabIcon = (routeName: string): keyof typeof Feather.glyphMap => {
+  switch (routeName) {
+    case 'HomeTab':
+      return 'home';
+    case 'SearchTab':
+      return 'search';
+    case 'FavouritesTab':
+      return 'heart';
+    case 'ProfileTab':
+      return 'user';
+    default:
+      return 'circle';
+  }
+};
 
+const getTabLabel = (routeName: string): string => {
+  switch (routeName) {
+    case 'HomeTab':
+      return 'Home';
+    case 'SearchTab':
+      return 'Search';
+    case 'FavouritesTab':
+      return 'Saved';
+    case 'ProfileTab':
+      return 'Profile';
+    default:
+      return '';
+  }
+};
+
+const FloatingTabBar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
+  return (
+    <View style={styles.floatingBarContainer}>
+      <View style={styles.floatingBar}>
+        {state.routes.map((route, index) => {
+          const isFocused = state.index === index;
+          const iconName = getTabIcon(route.name);
+          const label = getTabLabel(route.name);
+
+          const onPress = () => {
+            const event = navigation.emit({
+              type: 'tabPress',
+              target: route.key,
+              canPreventDefault: true,
+            });
+
+            if (!isFocused && !event.defaultPrevented) {
+              navigation.navigate(route.name);
+            }
+          };
+
+          const onLongPress = () => {
+            navigation.emit({
+              type: 'tabLongPress',
+              target: route.key,
+            });
+          };
+
+          return (
+            <TouchableOpacity
+              key={route.key}
+              accessibilityRole="button"
+              accessibilityState={isFocused ? { selected: true } : {}}
+              accessibilityLabel={`${label} tab`}
+              onPress={onPress}
+              onLongPress={onLongPress}
+              activeOpacity={0.75}
+              style={styles.tabButton}
+            >
+              {isFocused ? (
+                <View style={styles.activePill}>
+                  <Feather name={iconName} size={18} color={colors.primary} />
+                  <Text style={styles.activePillText}>{label}</Text>
+                </View>
+              ) : (
+                <View style={styles.inactiveTab}>
+                  <Feather name={iconName} size={20} color={colors.textSecondary} />
+                </View>
+              )}
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </View>
+  );
+};
+
+export const MainTabNavigator: React.FC = () => {
   return (
     <Tab.Navigator
       initialRouteName="HomeTab"
+      tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.tabInactive,
-        tabBarStyle: [
-          styles.tabBar,
-          {
-            height: layout.tabBarHeight + bottomPadding,
-            paddingBottom: bottomPadding,
-          },
-        ],
-        tabBarItemStyle: styles.tabBarItem,
-        tabBarLabelStyle: styles.tabBarLabel,
         tabBarHideOnKeyboard: Platform.OS === 'android',
       }}
     >
       <Tab.Screen
         name="HomeTab"
         component={HomeScreen}
-        options={{
-          tabBarLabel: 'Home',
-          tabBarAccessibilityLabel: 'Home tab',
-          tabBarIcon: ({ color, size }) => (
-            <Feather name="home" size={size || 22} color={color} />
-          ),
-        }}
       />
       <Tab.Screen
         name="SearchTab"
         component={SearchScreen}
-        options={{
-          tabBarLabel: 'Search',
-          tabBarAccessibilityLabel: 'Search tab',
-          tabBarIcon: ({ color, size }) => (
-            <Feather name="search" size={size || 22} color={color} />
-          ),
-        }}
       />
       <Tab.Screen
         name="FavouritesTab"
         component={FavouritesScreen}
-        options={{
-          tabBarLabel: 'Favourites',
-          tabBarAccessibilityLabel: 'Favourites tab',
-          tabBarIcon: ({ color, size }) => (
-            <Feather name="heart" size={size || 22} color={color} />
-          ),
-        }}
       />
       <Tab.Screen
         name="ProfileTab"
         component={ProfileScreen}
-        options={{
-          tabBarLabel: 'Profile',
-          tabBarAccessibilityLabel: 'Profile tab',
-          tabBarIcon: ({ color, size }) => (
-            <Feather name="user" size={size || 22} color={color} />
-          ),
-        }}
       />
     </Tab.Navigator>
   );
 };
 
 const styles = StyleSheet.create({
-  tabBar: {
-    backgroundColor: colors.tabBarBackground,
-    borderTopWidth: 1,
-    borderTopColor: colors.tabBarBorder,
-    paddingTop: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 10,
-    elevation: 8,
+  floatingBarContainer: {
+    position: 'absolute',
+    bottom: Platform.OS === 'ios' ? 24 : 16,
+    left: 20,
+    right: 20,
+    alignItems: 'center',
+    backgroundColor: 'transparent',
   },
-  tabBarItem: {
-    minHeight: layout.minTouchTarget,
-    paddingVertical: 4,
+  floatingBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    width: '100%',
+    height: 64,
+    backgroundColor: colors.surface,
+    borderRadius: radius.sheet || 24,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    ...shadow.tabBar,
   },
-  tabBarLabel: {
+  tabButton: {
+    minHeight: 44,
+    minWidth: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  activePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.primarySoft,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    gap: 6,
+  },
+  activePillText: {
     ...typography.captionBold,
-    fontSize: 11,
-    marginTop: 2,
+    color: colors.primary,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  inactiveTab: {
+    padding: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'rea
 import { Feather } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
-import { spacing, layout } from '../theme/spacing';
+import { spacing } from '../theme/spacing';
 
 interface EmptyStateProps {
   icon?: keyof typeof Feather.glyphMap;
@@ -23,7 +23,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   return (
     <View style={styles.centerContainer}>
       <View style={styles.iconCircle}>
-        <Feather name={icon} size={32} color={colors.primary} />
+        <Feather name={icon} size={28} color={colors.primary} />
       </View>
       <Text style={styles.emptyTitle}>{title}</Text>
       <Text style={styles.emptyMessage}>{message}</Text>
@@ -31,7 +31,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         <TouchableOpacity
           style={styles.actionButton}
           onPress={onAction}
-          activeOpacity={0.8}
+          activeOpacity={0.88}
           accessibilityRole="button"
           accessibilityLabel={actionLabel}
         >
@@ -54,18 +54,18 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
   return (
     <View style={styles.centerContainer}>
       <View style={[styles.iconCircle, { backgroundColor: colors.errorLight }]}>
-        <Feather name="alert-triangle" size={32} color={colors.error} />
+        <Feather name="alert-triangle" size={28} color={colors.error} />
       </View>
       <Text style={styles.emptyTitle}>Something went wrong</Text>
       <Text style={styles.emptyMessage}>{message}</Text>
       <TouchableOpacity
-        style={[styles.actionButton, { backgroundColor: colors.primary }]}
+        style={styles.actionButton}
         onPress={onRetry}
-        activeOpacity={0.8}
+        activeOpacity={0.88}
         accessibilityRole="button"
         accessibilityLabel="Retry loading"
       >
-        <Feather name="refresh-cw" size={16} color={colors.textInverse} style={{ marginRight: 8 }} />
+        <Feather name="refresh-cw" size={15} color={colors.textInverse} style={{ marginRight: 8 }} />
         <Text style={styles.actionButtonText}>Try Again</Text>
       </TouchableOpacity>
     </View>
@@ -95,9 +95,9 @@ const styles = StyleSheet.create({
     marginVertical: spacing.xl,
   },
   iconCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 68,
+    height: 68,
+    borderRadius: 34,
     backgroundColor: colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
@@ -105,28 +105,37 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     ...typography.h3,
+    fontSize: 18,
     color: colors.textPrimary,
     textAlign: 'center',
     marginBottom: spacing.xs,
   },
   emptyMessage: {
     ...typography.body,
+    fontSize: 14,
     color: colors.textSecondary,
     textAlign: 'center',
-    maxWidth: 280,
+    maxWidth: 290,
+    lineHeight: 20,
     marginBottom: spacing.lg,
   },
   actionButton: {
     flexDirection: 'row',
-    minHeight: layout.minTouchTarget,
-    paddingHorizontal: spacing.xl,
-    borderRadius: layout.borderRadiusPill,
+    minHeight: 46,
+    paddingHorizontal: spacing.xxl,
+    borderRadius: 23,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+    elevation: 3,
   },
   actionButtonText: {
-    ...typography.button,
     color: colors.textInverse,
+    fontSize: 14,
+    fontWeight: '700',
   },
 });

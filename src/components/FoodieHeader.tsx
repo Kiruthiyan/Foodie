@@ -1,24 +1,34 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
-import { Feather } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 import { spacing, layout } from '../theme/spacing';
 
 interface FoodieLogoProps {
   size?: 'normal' | 'large';
+  showTagline?: boolean;
 }
 
-export const FoodieLogo: React.FC<FoodieLogoProps> = ({ size = 'normal' }) => {
+export const FoodieLogo: React.FC<FoodieLogoProps> = ({ size = 'normal', showTagline = false }) => {
   const isLarge = size === 'large';
+
   return (
-    <View style={styles.logoRow}>
-      <View style={[styles.iconBadge, isLarge && styles.iconBadgeLarge]}>
-        <Feather name="disc" size={isLarge ? 20 : 15} color={colors.surface} />
+    <View style={styles.brandWrapper}>
+      <View style={styles.logoRow}>
+        <Text style={[styles.brandText, isLarge && styles.brandTextLarge]}>Food</Text>
+        <View style={styles.iLetterWrapper}>
+          <View style={[styles.leafBadge, isLarge && styles.leafBadgeLarge]}>
+            <View style={[styles.leafShape, isLarge && styles.leafShapeLarge]} />
+          </View>
+          <Text style={[styles.brandText, isLarge && styles.brandTextLarge]}>i</Text>
+        </View>
+        <Text style={[styles.brandText, isLarge && styles.brandTextLarge]}>e</Text>
       </View>
-      <Text style={[styles.logoText, isLarge && styles.logoTextLarge]}>
-        Foodie<Text style={styles.logoDot}>.</Text>
-      </Text>
+      {showTagline && (
+        <Text style={[styles.tagline, isLarge && styles.taglineLarge]}>
+          Cook something great today
+        </Text>
+      )}
     </View>
   );
 };
@@ -43,7 +53,7 @@ export const FoodieHeader: React.FC<FoodieHeaderProps> = ({
   return (
     <View style={styles.headerContainer}>
       <View style={styles.topRow}>
-        <FoodieLogo />
+        <FoodieLogo showTagline={false} />
         {showProfileAvatar && (
           <TouchableOpacity
             style={styles.avatarButton}
@@ -57,7 +67,7 @@ export const FoodieHeader: React.FC<FoodieHeaderProps> = ({
               <Image source={{ uri: avatarUrl }} style={styles.avatarImage} />
             ) : (
               <View style={styles.avatarFallback}>
-                <Text style={styles.avatarInitial}>{userInitial}</Text>
+                <Text style={styles.avatarInitialText}>{userInitial}</Text>
               </View>
             )}
           </TouchableOpacity>
@@ -75,8 +85,67 @@ export const FoodieHeader: React.FC<FoodieHeaderProps> = ({
 };
 
 const styles = StyleSheet.create({
+  brandWrapper: {
+    alignItems: 'flex-start',
+  },
+  logoRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+  },
+  brandText: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: colors.primary,
+    letterSpacing: -0.6,
+  },
+  brandTextLarge: {
+    fontSize: 34,
+    lineHeight: 40,
+    letterSpacing: -0.8,
+  },
+  iLetterWrapper: {
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  leafBadge: {
+    position: 'absolute',
+    top: -5,
+    right: -2,
+    zIndex: 2,
+  },
+  leafBadgeLarge: {
+    top: -8,
+    right: -4,
+  },
+  leafShape: {
+    width: 8,
+    height: 11,
+    backgroundColor: colors.accentGreen,
+    borderTopLeftRadius: 8,
+    borderBottomRightRadius: 8,
+    transform: [{ rotate: '25deg' }],
+  },
+  leafShapeLarge: {
+    width: 11,
+    height: 15,
+    borderTopLeftRadius: 10,
+    borderBottomRightRadius: 10,
+    transform: [{ rotate: '28deg' }],
+  },
+  tagline: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    fontSize: 12,
+    marginTop: 2,
+    fontWeight: '500',
+  },
+  taglineLarge: {
+    fontSize: 14,
+    marginTop: 3,
+  },
   headerContainer: {
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: 20,
     paddingTop: spacing.md,
     paddingBottom: spacing.sm,
     backgroundColor: colors.background,
@@ -86,44 +155,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     minHeight: layout.minTouchTarget,
-  },
-  logoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  iconBadge: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.sm,
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  iconBadgeLarge: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    marginRight: spacing.md,
-  },
-  logoText: {
-    ...typography.h3,
-    fontSize: 20,
-    color: colors.textPrimary,
-    fontWeight: '800',
-    letterSpacing: -0.5,
-  },
-  logoTextLarge: {
-    fontSize: 28,
-    lineHeight: 34,
-  },
-  logoDot: {
-    color: colors.primary,
   },
   avatarButton: {
     width: layout.minTouchTarget,
@@ -136,37 +167,43 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: colors.surfaceBorder,
+    borderColor: colors.surface,
+    backgroundColor: colors.backgroundSecondary,
   },
   avatarFallback: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.primaryLight,
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: colors.primaryBorder,
+    borderColor: colors.surfaceBorder,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 2,
   },
-  avatarInitial: {
-    ...typography.captionBold,
+  avatarInitialText: {
+    fontSize: 15,
+    fontWeight: '800',
     color: colors.primary,
-    fontSize: 14,
   },
   titleSection: {
-    marginTop: spacing.md,
+    marginTop: spacing.sm,
   },
   headerSubtitle: {
     ...typography.captionBold,
     color: colors.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 1,
+    letterSpacing: 0.8,
     fontSize: 11,
   },
   headerTitle: {
     ...typography.h2,
-    fontSize: 26,
-    lineHeight: 32,
+    fontSize: 24,
+    lineHeight: 30,
     color: colors.textPrimary,
     fontWeight: '800',
     marginTop: 2,

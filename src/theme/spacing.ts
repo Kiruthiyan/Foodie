@@ -1,20 +1,13 @@
-export const spacing = {
-  xs: 4,
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
-  xxl: 24,
-  xxxl: 32,
-  huge: 48,
-};
+import { spacing, radius, shadow } from './index';
 
 export const layout = {
-  minTouchTarget: 48, // Minimum 48dp on Android / 44pt on iOS
-  borderRadiusSm: 8,
-  borderRadiusMd: 12,
-  borderRadiusLg: 16,
-  borderRadiusPill: 9999,
+  minTouchTarget: 44,
+  borderRadiusSm: radius.sm,
+  borderRadiusMd: radius.md,
+  borderRadiusLg: radius.card,
+  borderRadiusPill: radius.pill,
   headerHeight: 56,
   tabBarHeight: 64,
 };
+
+export { spacing, radius, shadow };

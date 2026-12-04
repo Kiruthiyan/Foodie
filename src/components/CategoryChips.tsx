@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     marginVertical: spacing.sm,
   },
   scrollContent: {
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: 20,
     gap: 8,
     alignItems: 'center',
     paddingVertical: 4,

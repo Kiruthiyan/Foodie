@@ -16,7 +16,7 @@ import { clearFavouritesState } from '../favourites/favouritesSlice';
 import { FoodieHeader } from '../../components/FoodieHeader';
 import { colors } from '../../theme/colors';
 import { typography } from '../../theme/typography';
-import { spacing, layout } from '../../theme/spacing';
+import { spacing } from '../../theme/spacing';
 
 export const ProfileScreen: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -26,7 +26,7 @@ export const ProfileScreen: React.FC = () => {
   const handleLogout = () => {
     Alert.alert(
       'Sign Out',
-      'Are you sure you want to sign out of Foodie? Your saved recipes will stay safely synced to your account.',
+      'Are you sure you want to sign out of Foodie? Your saved recipes will remain securely stored on your account.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -45,110 +45,110 @@ export const ProfileScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      {/* Branded Header */}
+      {/* Header with Foodie Logo & Leaf */}
       <FoodieHeader
-        subtitle="MY ACCOUNT"
-        title="Chef Profile"
+        subtitle="CHEF ACCOUNT"
+        title="Profile"
       />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* User Card */}
-        <View style={styles.userCard}>
-          <View style={styles.avatarWrapper}>
+        {/* Profile Card */}
+        <View style={styles.profileCard}>
+          <View style={styles.avatarContainer}>
             {user?.image ? (
-              <Image source={{ uri: user.image }} style={styles.avatar} />
+              <Image source={{ uri: user.image }} style={styles.avatarImage} />
             ) : (
               <View style={styles.avatarFallback}>
                 <Text style={styles.avatarInitial}>{initial}</Text>
               </View>
             )}
-            <View style={styles.onlineBadge}>
-              <Feather name="check" size={10} color={colors.textInverse} />
+            <View style={styles.verifiedBadge}>
+              <Feather name="check" size={12} color={colors.textInverse} />
             </View>
           </View>
 
           <Text style={styles.userName}>
             {user ? `${user.firstName} ${user.lastName}` : 'Foodie Member'}
           </Text>
-          <Text style={styles.userHandle}>@{user?.username || 'foodie'}</Text>
-          <Text style={styles.userEmail}>{user?.email || 'member@foodie.app'}</Text>
+          <Text style={styles.userUsername}>@{user?.username || 'foodie'}</Text>
+          <Text style={styles.userEmail}>{user?.email || 'emily.johnson@x.dummyjson.com'}</Text>
         </View>
 
-        {/* Stats Row */}
-        <View style={styles.statsContainer}>
-          <View style={styles.statItem}>
-            <Text style={styles.statValue}>{favourites.length}</Text>
+        {/* 3-Column Stats Row */}
+        <View style={styles.statsCard}>
+          <View style={styles.statCol}>
+            <Text style={styles.statNumber}>{favourites.length}</Text>
             <Text style={styles.statLabel}>Saved Recipes</Text>
           </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statItem}>
-            <Text style={styles.statValue}>14</Text>
+          <View style={styles.statSeparator} />
+          <View style={styles.statCol}>
+            <Text style={styles.statNumber}>14</Text>
             <Text style={styles.statLabel}>Cuisines</Text>
           </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statItem}>
-            <Text style={styles.statValue}>Pro</Text>
-            <Text style={styles.statLabel}>Membership</Text>
+          <View style={styles.statSeparator} />
+          <View style={styles.statCol}>
+            <Text style={styles.statNumber}>Pro</Text>
+            <Text style={styles.statLabel}>Foodie Tier</Text>
           </View>
         </View>
 
-        {/* Preferences Section */}
-        <View style={styles.menuSection}>
-          <Text style={styles.sectionHeading}>Preferences</Text>
-          <View style={styles.menuCard}>
-            <View style={styles.menuItem}>
-              <View style={[styles.menuIconBox, { backgroundColor: colors.accentGreenLight }]}>
-                <Feather name="sliders" size={18} color={colors.accentGreenDark} />
+        {/* Culinary Preferences Section */}
+        <View style={styles.sectionGroup}>
+          <Text style={styles.groupHeading}>Culinary Preferences</Text>
+          <View style={styles.groupCard}>
+            <TouchableOpacity style={styles.groupItem} activeOpacity={0.7}>
+              <View style={[styles.itemIconBox, { backgroundColor: colors.accentGreenLight }]}>
+                <Feather name="heart" size={18} color={colors.accentGreenDark} />
               </View>
-              <View style={styles.menuItemText}>
-                <Text style={styles.menuItemTitle}>Dietary Filter</Text>
-                <Text style={styles.menuItemSubtitle}>All Cuisines & Flavors</Text>
-              </View>
-              <Feather name="chevron-right" size={18} color={colors.textMuted} />
-            </View>
-
-            <View style={styles.menuItemBorder} />
-
-            <View style={styles.menuItem}>
-              <View style={[styles.menuIconBox, { backgroundColor: colors.accentAmberLight }]}>
-                <Feather name="bell" size={18} color={colors.accentAmber} />
-              </View>
-              <View style={styles.menuItemText}>
-                <Text style={styles.menuItemTitle}>Notifications</Text>
-                <Text style={styles.menuItemSubtitle}>Daily meal recommendations</Text>
+              <View style={styles.itemContent}>
+                <Text style={styles.itemTitle}>Favorite Cuisines</Text>
+                <Text style={styles.itemDescription}>Italian, Japanese, Indian, British</Text>
               </View>
               <Feather name="chevron-right" size={18} color={colors.textMuted} />
-            </View>
+            </TouchableOpacity>
+
+            <View style={styles.itemDivider} />
+
+            <TouchableOpacity style={styles.groupItem} activeOpacity={0.7}>
+              <View style={[styles.itemIconBox, { backgroundColor: colors.accentAmberLight }]}>
+                <Feather name="sliders" size={18} color={colors.accentAmber} />
+              </View>
+              <View style={styles.itemContent}>
+                <Text style={styles.itemTitle}>Measurement Units</Text>
+                <Text style={styles.itemDescription}>Metric (Grams) & Imperial (Cups)</Text>
+              </View>
+              <Feather name="chevron-right" size={18} color={colors.textMuted} />
+            </TouchableOpacity>
           </View>
         </View>
 
-        {/* Storage & Privacy */}
-        <View style={styles.menuSection}>
-          <Text style={styles.sectionHeading}>Security & Sync</Text>
-          <View style={styles.menuCard}>
-            <View style={styles.menuItem}>
-              <View style={[styles.menuIconBox, { backgroundColor: colors.primaryLight }]}>
+        {/* Security & System */}
+        <View style={styles.sectionGroup}>
+          <Text style={styles.groupHeading}>Session & Storage</Text>
+          <View style={styles.groupCard}>
+            <View style={styles.groupItem}>
+              <View style={[styles.itemIconBox, { backgroundColor: colors.primaryLight }]}>
                 <Feather name="shield" size={18} color={colors.primary} />
               </View>
-              <View style={styles.menuItemText}>
-                <Text style={styles.menuItemTitle}>Encrypted Session</Text>
-                <Text style={styles.menuItemSubtitle}>Protected with Expo SecureStore</Text>
+              <View style={styles.itemContent}>
+                <Text style={styles.itemTitle}>Encrypted Token Storage</Text>
+                <Text style={styles.itemDescription}>Protected via Expo SecureStore</Text>
               </View>
               <Feather name="check-circle" size={16} color={colors.accentGreen} />
             </View>
 
-            <View style={styles.menuItemBorder} />
+            <View style={styles.itemDivider} />
 
-            <View style={styles.menuItem}>
-              <View style={[styles.menuIconBox, { backgroundColor: colors.backgroundSecondary }]}>
-                <Feather name="hard-drive" size={18} color={colors.textSecondary} />
+            <View style={styles.groupItem}>
+              <View style={[styles.itemIconBox, { backgroundColor: colors.backgroundSecondary }]}>
+                <Feather name="database" size={18} color={colors.textSecondary} />
               </View>
-              <View style={styles.menuItemText}>
-                <Text style={styles.menuItemTitle}>Per-User Cloud Persistence</Text>
-                <Text style={styles.menuItemSubtitle}>Local and account-isolated</Text>
+              <View style={styles.itemContent}>
+                <Text style={styles.itemTitle}>Account Persistence</Text>
+                <Text style={styles.itemDescription}>Isolated per-user AsyncStorage</Text>
               </View>
               <Feather name="check-circle" size={16} color={colors.accentGreen} />
             </View>
@@ -163,11 +163,11 @@ export const ProfileScreen: React.FC = () => {
           accessibilityRole="button"
           accessibilityLabel="Sign out of Foodie"
         >
-          <Feather name="log-out" size={18} color={colors.error} style={{ marginRight: 8 }} />
-          <Text style={styles.signOutText}>Sign Out of Foodie</Text>
+          <Feather name="log-out" size={18} color={colors.primary} style={{ marginRight: 8 }} />
+          <Text style={styles.signOutButtonText}>Sign Out</Text>
         </TouchableOpacity>
 
-        <Text style={styles.versionText}>Foodie App • Version 1.0.0 (SDK 58)</Text>
+        <Text style={styles.versionLabel}>Foodie v1.0.0 • Mobile Recipe Discovery</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -179,40 +179,40 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   scrollContent: {
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: 20,
     paddingTop: spacing.sm,
-    paddingBottom: spacing.xxxl,
+    paddingBottom: 100,
     gap: spacing.xl,
   },
-  userCard: {
+  profileCard: {
     alignItems: 'center',
     backgroundColor: colors.surface,
     borderRadius: 24,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.surfaceBorder,
     paddingVertical: spacing.xxl,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.xl,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.04,
     shadowRadius: 10,
     elevation: 2,
   },
-  avatarWrapper: {
+  avatarContainer: {
     position: 'relative',
     marginBottom: spacing.md,
   },
-  avatar: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
+  avatarImage: {
+    width: 90,
+    height: 90,
+    borderRadius: 45,
     borderWidth: 3,
     borderColor: colors.primaryLight,
   },
   avatarFallback: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
+    width: 90,
+    height: 90,
+    borderRadius: 45,
     backgroundColor: colors.primaryLight,
     borderWidth: 2,
     borderColor: colors.primaryBorder,
@@ -221,16 +221,17 @@ const styles = StyleSheet.create({
   },
   avatarInitial: {
     ...typography.h1,
-    fontSize: 34,
+    fontSize: 36,
     color: colors.primary,
+    fontWeight: '800',
   },
-  onlineBadge: {
+  verifiedBadge: {
     position: 'absolute',
     bottom: 2,
     right: 2,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     backgroundColor: colors.accentGreen,
     borderWidth: 2,
     borderColor: colors.surface,
@@ -238,25 +239,27 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   userName: {
-    ...typography.h2,
+    fontSize: 22,
+    fontWeight: '800',
     color: colors.textPrimary,
-    fontWeight: '700',
+    letterSpacing: -0.4,
   },
-  userHandle: {
-    ...typography.captionBold,
+  userUsername: {
+    fontSize: 14,
+    fontWeight: '700',
     color: colors.primary,
     marginTop: 2,
   },
   userEmail: {
-    ...typography.body,
+    fontSize: 13,
     color: colors.textSecondary,
     marginTop: 4,
   },
-  statsContainer: {
+  statsCard: {
     flexDirection: 'row',
     backgroundColor: colors.surface,
-    borderRadius: 18,
-    borderWidth: 1,
+    borderRadius: 20,
+    borderWidth: 1.5,
     borderColor: colors.surfaceBorder,
     paddingVertical: spacing.lg,
     alignItems: 'center',
@@ -266,92 +269,100 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     elevation: 1,
   },
-  statItem: {
+  statCol: {
     flex: 1,
     alignItems: 'center',
   },
-  statValue: {
-    ...typography.h2,
-    color: colors.textPrimary,
+  statNumber: {
+    fontSize: 22,
     fontWeight: '800',
+    color: colors.textPrimary,
   },
   statLabel: {
-    ...typography.caption,
+    fontSize: 12,
     color: colors.textSecondary,
+    fontWeight: '500',
     marginTop: 2,
   },
-  statDivider: {
+  statSeparator: {
     width: 1,
-    height: 28,
+    height: 30,
     backgroundColor: colors.surfaceBorder,
   },
-  menuSection: {
+  sectionGroup: {
     gap: spacing.sm,
   },
-  sectionHeading: {
+  groupHeading: {
     ...typography.captionBold,
     color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
-    marginLeft: spacing.xs,
+    fontSize: 11,
+    marginLeft: 4,
   },
-  menuCard: {
+  groupCard: {
     backgroundColor: colors.surface,
-    borderRadius: 18,
-    borderWidth: 1,
+    borderRadius: 20,
+    borderWidth: 1.5,
     borderColor: colors.surfaceBorder,
     overflow: 'hidden',
   },
-  menuItem: {
+  groupItem: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    minHeight: layout.minTouchTarget,
+    paddingVertical: 14,
+    minHeight: 52,
   },
-  menuIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+  itemIconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: spacing.md,
   },
-  menuItemText: {
+  itemContent: {
     flex: 1,
   },
-  menuItemTitle: {
-    ...typography.bodyBold,
+  itemTitle: {
+    fontSize: 15,
+    fontWeight: '700',
     color: colors.textPrimary,
   },
-  menuItemSubtitle: {
-    ...typography.caption,
+  itemDescription: {
+    fontSize: 12,
     color: colors.textSecondary,
-    marginTop: 1,
+    marginTop: 2,
   },
-  menuItemBorder: {
+  itemDivider: {
     height: 1,
     backgroundColor: colors.surfaceBorder,
-    marginLeft: 64,
+    marginLeft: 66,
   },
   signOutButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 52,
-    borderRadius: 16,
-    backgroundColor: colors.errorLight,
-    borderWidth: 1,
-    borderColor: colors.errorBorder,
+    borderRadius: 26,
+    backgroundColor: colors.surface,
+    borderWidth: 1.5,
+    borderColor: colors.primaryBorder,
     marginTop: spacing.xs,
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    elevation: 2,
   },
-  signOutText: {
-    ...typography.button,
-    color: colors.error,
+  signOutButtonText: {
+    fontSize: 15,
     fontWeight: '700',
+    color: colors.primary,
   },
-  versionText: {
-    ...typography.caption,
+  versionLabel: {
+    fontSize: 12,
     color: colors.textMuted,
     textAlign: 'center',
     marginTop: -spacing.sm,

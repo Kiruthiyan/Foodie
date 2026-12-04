@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import {
   View,
@@ -9,6 +10,8 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  ImageBackground,
+  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
@@ -17,8 +20,11 @@ import { loginUser, clearAuthError } from './authSlice';
 import { FoodieLogo } from '../../components/FoodieHeader';
 import { validateUsername, validatePassword } from '../../utils/validation';
 import { colors } from '../../theme/colors';
-import { typography } from '../../theme/typography';
-import { spacing, layout } from '../../theme/spacing';
+import { spacing } from '../../theme/spacing';
+
+const { height: screenHeight } = Dimensions.get('window');
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const heroFoodImage = require('../../../assets/hero_food.jpg');
 
 interface LoginScreenProps {
   navigation: {
@@ -51,37 +57,44 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
     await dispatch(loginUser({ username, password }));
   };
 
-  const handleQuickDemo = () => {
+  const handleFillDemo = () => {
     setUsername('emilys');
     setPassword('emilyspass');
     dispatch(clearAuthError());
-    dispatch(loginUser({ username: 'emilys', password: 'emilyspass' }));
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View style={styles.container}>
       <KeyboardAvoidingView
-        style={styles.container}
+        style={styles.keyboardView}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
+          bounces={false}
           showsVerticalScrollIndicator={false}
         >
-          {/* Top Brand Hero */}
-          <View style={styles.heroSection}>
-            <View style={styles.logoBadgeContainer}>
-              <FoodieLogo size="large" />
+          {/* Top Hero Banner with Caprese / Tomato Salad */}
+          <ImageBackground
+            source={heroFoodImage}
+            style={styles.heroBackground}
+            resizeMode="cover"
+          >
+            <View style={styles.heroOverlay}>
+              <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeHeader}>
+                <View style={styles.brandContainer}>
+                  <FoodieLogo size="large" showTagline={true} />
+                </View>
+              </SafeAreaView>
             </View>
-            <Text style={styles.welcomeTitle}>Welcome back</Text>
-            <Text style={styles.welcomeSubtitle}>
-              Sign in to discover chef recipes, smart flavors, and your saved collection.
-            </Text>
-          </View>
+          </ImageBackground>
 
-          {/* Form Card */}
-          <View style={styles.card}>
+          {/* Bottom Warm Cream Sheet Matching User Mockup */}
+          <View style={styles.bottomSheet}>
+            <Text style={styles.welcomeTitle}>Welcome back</Text>
+
+            {/* Global Error Banner if API error occurs */}
             {error && (
               <View style={styles.errorBanner}>
                 <Feather name="alert-circle" size={16} color={colors.error} style={{ marginRight: 8 }} />
@@ -89,43 +102,46 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
               </View>
             )}
 
-            {/* Username Input */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>Username</Text>
-              <View style={[styles.inputBox, !!usernameError && styles.inputBoxError]}>
-                <Feather name="user" size={18} color={colors.textMuted} style={styles.inputIcon} />
+            {/* Username Input Pill */}
+            <View style={styles.inputContainer}>
+              <View style={[styles.pillInputBox, !!usernameError && styles.pillInputBoxError]}>
+                <Feather name="user" size={18} color={colors.textMuted} style={styles.inputLeftIcon} />
                 <TextInput
-                  style={styles.textInput}
+                  style={styles.textInputField}
                   value={username}
                   onChangeText={(text) => {
                     setUsername(text);
                     if (error) dispatch(clearAuthError());
                   }}
                   onBlur={() => setTouched((prev) => ({ ...prev, username: true }))}
-                  placeholder="Enter username"
+                  placeholder="Username"
                   placeholderTextColor={colors.textMuted}
                   autoCapitalize="none"
                   autoCorrect={false}
                   accessibilityLabel="Username"
                 />
               </View>
-              {usernameError ? <Text style={styles.errorText}>{usernameError}</Text> : null}
+              {usernameError ? (
+                <View style={styles.errorRow}>
+                  <Feather name="alert-circle" size={13} color={colors.error} style={{ marginRight: 4 }} />
+                  <Text style={styles.fieldErrorText}>{usernameError}</Text>
+                </View>
+              ) : null}
             </View>
 
-            {/* Password Input */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>Password</Text>
-              <View style={[styles.inputBox, !!passwordError && styles.inputBoxError]}>
-                <Feather name="lock" size={18} color={colors.textMuted} style={styles.inputIcon} />
+            {/* Password Input Pill */}
+            <View style={styles.inputContainer}>
+              <View style={[styles.pillInputBox, !!passwordError && styles.pillInputBoxError]}>
+                <Feather name="lock" size={18} color={colors.textMuted} style={styles.inputLeftIcon} />
                 <TextInput
-                  style={styles.textInput}
+                  style={styles.textInputField}
                   value={password}
                   onChangeText={(text) => {
                     setPassword(text);
                     if (error) dispatch(clearAuthError());
                   }}
                   onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
-                  placeholder="Enter password"
+                  placeholder="Password"
                   placeholderTextColor={colors.textMuted}
                   secureTextEntry={!showPassword}
                   accessibilityLabel="Password"
@@ -144,106 +160,116 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                   />
                 </TouchableOpacity>
               </View>
-              {passwordError ? <Text style={styles.errorText}>{passwordError}</Text> : null}
+              {passwordError ? (
+                <View style={styles.errorRow}>
+                  <Feather name="alert-circle" size={13} color={colors.error} style={{ marginRight: 4 }} />
+                  <Text style={styles.fieldErrorText}>{passwordError}</Text>
+                </View>
+              ) : null}
             </View>
 
-            {/* Main Sign In Button */}
+            {/* Log in Button Pill */}
             <TouchableOpacity
-              style={styles.signInButton}
+              style={styles.logInButton}
               onPress={handleLogin}
               disabled={isLoading}
               activeOpacity={0.88}
               accessibilityRole="button"
-              accessibilityLabel="Sign In"
+              accessibilityLabel="Log in"
             >
               {isLoading ? (
                 <ActivityIndicator color={colors.textInverse} size="small" />
               ) : (
-                <View style={styles.signInButtonContent}>
-                  <Text style={styles.signInButtonText}>Sign In</Text>
-                  <Feather name="arrow-right" size={18} color={colors.textInverse} style={{ marginLeft: 8 }} />
-                </View>
+                <Text style={styles.logInButtonText}>Log in</Text>
               )}
             </TouchableOpacity>
 
-            {/* Clean 1-Tap Demo Access */}
+            {/* Demo Account Indicator Button */}
             <TouchableOpacity
-              style={styles.quickDemoPill}
-              onPress={handleQuickDemo}
-              disabled={isLoading}
+              style={styles.demoOutlineButton}
+              onPress={handleFillDemo}
               activeOpacity={0.8}
               accessibilityRole="button"
-              accessibilityLabel="Instant Demo Login as Emily"
+              accessibilityLabel="Tap to use demo credentials emilys / emilyspass"
             >
-              <View style={styles.demoPillDot} />
-              <Text style={styles.quickDemoText}>Instant Demo Access (Emily Johnson)</Text>
-              <Feather name="zap" size={14} color={colors.accentGreen} style={{ marginLeft: 6 }} />
+              <Feather name="user-check" size={15} color={colors.primary} style={{ marginRight: 6 }} />
+              <Text style={styles.demoOutlineText}>
+                Demo: <Text style={styles.demoOutlineBold}>emilys / emilyspass</Text>
+              </Text>
             </TouchableOpacity>
-          </View>
 
-          {/* Bottom Navigation Link */}
-          <View style={styles.footerRow}>
-            <Text style={styles.footerText}>New to Foodie? </Text>
-            <TouchableOpacity
-              onPress={() => navigation.navigate('Register')}
-              accessibilityRole="button"
-              accessibilityLabel="Create account"
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Text style={styles.footerLink}>Create an account</Text>
-            </TouchableOpacity>
+            {/* Register Footer */}
+            <View style={styles.registerFooterRow}>
+              <Text style={styles.newHereText}>New here? </Text>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('Register')}
+                accessibilityRole="button"
+                accessibilityLabel="Create an account"
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Text style={styles.createAccountLink}>Create an account</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  safeArea: {
+  container: {
     flex: 1,
     backgroundColor: colors.background,
   },
-  container: {
+  keyboardView: {
     flex: 1,
   },
   scrollContent: {
+    flexGrow: 1,
+    minHeight: screenHeight,
+  },
+  heroBackground: {
+    width: '100%',
+    height: screenHeight * 0.42,
+    justifyContent: 'flex-start',
+  },
+  heroOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+  },
+  safeHeader: {
     paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+  },
+  brandContainer: {
+    paddingVertical: spacing.sm,
+  },
+  bottomSheet: {
+    flex: 1,
+    backgroundColor: colors.background,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    marginTop: -32,
+    paddingHorizontal: spacing.xxl,
     paddingTop: spacing.xxl,
     paddingBottom: spacing.xxxl,
-  },
-  heroSection: {
-    marginBottom: spacing.xxl,
-    alignItems: 'flex-start',
-  },
-  logoBadgeContainer: {
-    marginBottom: spacing.lg,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    elevation: 8,
   },
   welcomeTitle: {
-    ...typography.h1,
-    fontSize: 32,
-    lineHeight: 38,
+    fontSize: 28,
+    fontWeight: '800',
     color: colors.textPrimary,
-    letterSpacing: -0.6,
-    marginBottom: spacing.xs,
-  },
-  welcomeSubtitle: {
-    ...typography.bodyLarge,
-    color: colors.textSecondary,
-    lineHeight: 24,
-  },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    padding: spacing.xl,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 12,
-    elevation: 3,
-    gap: spacing.lg,
+    letterSpacing: -0.5,
+    marginBottom: spacing.xl,
   },
   errorBanner: {
     flexDirection: 'row',
@@ -251,117 +277,125 @@ const styles = StyleSheet.create({
     backgroundColor: colors.errorLight,
     borderWidth: 1,
     borderColor: colors.errorBorder,
-    borderRadius: layout.borderRadiusMd,
+    borderRadius: 14,
     padding: spacing.md,
+    marginBottom: spacing.lg,
   },
   errorBannerText: {
-    ...typography.body,
+    fontSize: 13,
     color: colors.error,
+    fontWeight: '500',
     flex: 1,
   },
-  fieldGroup: {
-    gap: 6,
+  inputContainer: {
+    marginBottom: spacing.lg,
   },
-  fieldLabel: {
-    ...typography.captionBold,
-    color: colors.textPrimary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  inputBox: {
+  pillInputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
     borderColor: colors.surfaceBorder,
-    borderRadius: layout.borderRadiusMd,
-    minHeight: layout.minTouchTarget,
-    paddingHorizontal: spacing.md,
+    borderRadius: 16,
+    minHeight: 52,
+    paddingHorizontal: spacing.lg,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.02,
+    shadowRadius: 4,
+    elevation: 1,
   },
-  inputBoxError: {
+  pillInputBoxError: {
     borderColor: colors.error,
     backgroundColor: colors.errorLight,
   },
-  inputIcon: {
-    marginRight: spacing.sm,
+  inputLeftIcon: {
+    marginRight: spacing.md,
   },
-  textInput: {
+  textInputField: {
     flex: 1,
-    ...typography.bodyLarge,
+    fontSize: 15,
     color: colors.textPrimary,
-    minHeight: layout.minTouchTarget,
+    fontWeight: '500',
+    minHeight: 48,
     paddingVertical: spacing.sm,
   },
   eyeToggle: {
-    width: 36,
-    height: 36,
+    width: 38,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  errorText: {
-    ...typography.caption,
-    color: colors.error,
-    marginTop: 2,
+  errorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 6,
+    marginLeft: 4,
   },
-  signInButton: {
+  fieldErrorText: {
+    fontSize: 12,
+    color: colors.error,
+    fontWeight: '500',
+  },
+  logInButton: {
     minHeight: 52,
-    borderRadius: layout.borderRadiusMd,
+    borderRadius: 26,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: spacing.xs,
+    marginTop: spacing.md,
+    marginBottom: spacing.lg,
     shadowColor: colors.primary,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.28,
+    shadowOpacity: 0.3,
     shadowRadius: 10,
     elevation: 4,
   },
-  signInButtonContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  signInButtonText: {
-    ...typography.button,
+  logInButtonText: {
     color: colors.textInverse,
     fontSize: 16,
     fontWeight: '700',
   },
-  quickDemoPill: {
+  demoOutlineButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.accentGreenLight,
     borderWidth: 1,
-    borderColor: colors.accentGreenBorder,
-    borderRadius: layout.borderRadiusPill,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    minHeight: 40,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    borderRadius: 14,
+    height: 44,
+    marginBottom: spacing.lg,
+    paddingHorizontal: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 3,
+    elevation: 1,
   },
-  demoPillDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.accentGreen,
-    marginRight: 8,
-  },
-  quickDemoText: {
-    ...typography.captionBold,
-    color: colors.accentGreenDark,
-  },
-  footerRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: spacing.xl,
-  },
-  footerText: {
-    ...typography.body,
+  demoOutlineText: {
+    fontSize: 13,
     color: colors.textSecondary,
+    fontWeight: '500',
   },
-  footerLink: {
-    ...typography.bodyBold,
+  demoOutlineBold: {
+    fontWeight: '700',
     color: colors.primary,
+  },
+  registerFooterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.xs,
+  },
+  newHereText: {
+    fontSize: 14,
+    color: colors.textSecondary,
+    fontWeight: '500',
+  },
+  createAccountLink: {
+    fontSize: 14,
+    color: colors.primary,
+    fontWeight: '700',
   },
 });

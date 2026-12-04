@@ -19,7 +19,7 @@ import { EmptyState } from '../../components/States';
 import { RootStackParamList, MainTabParamList } from '../../navigation/types';
 import { colors } from '../../theme/colors';
 import { typography } from '../../theme/typography';
-import { spacing, layout } from '../../theme/spacing';
+import { spacing } from '../../theme/spacing';
 
 type FavouritesScreenNavigationProp = CompositeNavigationProp<
   BottomTabNavigationProp<MainTabParamList, 'FavouritesTab'>,
@@ -116,9 +116,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   listContent: {
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: 20,
     paddingTop: spacing.md,
-    paddingBottom: spacing.xxl,
+    paddingBottom: 100,
     gap: spacing.md,
   },
   itemCard: {

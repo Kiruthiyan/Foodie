@@ -156,6 +156,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation }) => {
           <FlatList
             data={filteredMeals}
             keyExtractor={(item) => item.idMeal}
+            numColumns={1}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
             renderItem={({ item }) => {
@@ -168,6 +169,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation }) => {
                   category={item.strCategory || (selectedCategory !== 'All' ? selectedCategory : undefined)}
                   area={item.strArea}
                   isFavourite={isFav}
+                  horizontal={true}
                   onPress={() => navigation.navigate('RecipeDetails', { recipeId: item.idMeal })}
                   onToggleFavourite={() => handleToggleFavourite(item)}
                 />
@@ -189,8 +191,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   listContent: {
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: 20,
     paddingTop: spacing.sm,
-    paddingBottom: spacing.xxl,
+    paddingBottom: 100,
   },
 });

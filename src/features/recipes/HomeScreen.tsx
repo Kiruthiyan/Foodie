@@ -6,6 +6,7 @@ import {
   StyleSheet,
   RefreshControl,
   TouchableOpacity,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -82,6 +83,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const isLoadingMeals = isCategoryFilter ? isLoadingCategory : isLoadingDefault;
   const isError = isCategoryFilter ? isErrorCategory : isErrorDefault;
 
+  const featuredMeal = (!isCategoryFilter && meals.length > 0) ? meals[0] : null;
+  const gridMeals = featuredMeal ? meals.slice(1) : meals;
+
   const onRefresh = async () => {
     setRefreshing(true);
     if (isCategoryFilter) {
@@ -121,7 +125,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         userInitial={userInitial}
         onProfilePress={() => navigation.navigate('ProfileTab')}
         subtitle="EXPLORE DELICIOUS RECIPES"
-        title={`Hello, ${userName} 👋`}
+        title={`Hello, ${userName}`}
       />
 
       {/* Modern Search Prompt Bar */}
@@ -163,10 +167,87 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
           />
         ) : (
           <FlatList
-            data={meals}
+            data={gridMeals}
             keyExtractor={(item) => item.idMeal}
+            numColumns={2}
+            columnWrapperStyle={styles.columnWrapper}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
+            ListHeaderComponent={
+              <View style={styles.listHeaderContainer}>
+                {featuredMeal && (
+                  <TouchableOpacity
+                    style={styles.featuredCard}
+                    onPress={() => navigation.navigate('RecipeDetails', { recipeId: featuredMeal.idMeal })}
+                    activeOpacity={0.92}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Featured: ${featuredMeal.strMeal}`}
+                  >
+                    <Image
+                      source={{ uri: featuredMeal.strMealThumb }}
+                      style={styles.featuredImage}
+                      resizeMode="cover"
+                    />
+                    <View style={styles.featuredOverlay} />
+
+                    {/* Top Row: Chef Badge + Heart */}
+                    <View style={styles.featuredTopRow}>
+                      <View style={styles.featuredBadge}>
+                        <Text style={styles.featuredBadgeText}>✨ CHEF&apos;S RECOMMENDATION</Text>
+                      </View>
+                      <TouchableOpacity
+                        style={[
+                          styles.featuredHeartBtn,
+                          favourites.some((f) => f.idMeal === featuredMeal.idMeal) && styles.featuredHeartBtnActive,
+                        ]}
+                        onPress={() => handleToggleFavourite(featuredMeal)}
+                        activeOpacity={0.8}
+                        accessibilityRole="button"
+                        accessibilityLabel="Save featured recipe"
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      >
+                        <Feather
+                          name="heart"
+                          size={16}
+                          color={
+                            favourites.some((f) => f.idMeal === featuredMeal.idMeal)
+                              ? colors.primary
+                              : colors.textPrimary
+                          }
+                        />
+                      </TouchableOpacity>
+                    </View>
+
+                    {/* Bottom: Title & Metadata */}
+                    <View style={styles.featuredBottom}>
+                      <View style={styles.featuredTagsRow}>
+                        {featuredMeal.strCategory && (
+                          <View style={styles.featuredCategoryPill}>
+                            <Text style={styles.featuredCategoryText}>{featuredMeal.strCategory}</Text>
+                          </View>
+                        )}
+                        {featuredMeal.strArea && (
+                          <Text style={styles.featuredAreaText}>{featuredMeal.strArea} Cuisine</Text>
+                        )}
+                      </View>
+                      <Text style={styles.featuredTitle} numberOfLines={2}>
+                        {featuredMeal.strMeal}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                )}
+
+                {/* Section Header */}
+                <View style={styles.sectionHeaderRow}>
+                  <Text style={styles.sectionTitle}>
+                    {isCategoryFilter ? `${selectedCategory} Recipes` : 'Popular Recipes'}
+                  </Text>
+                  <Text style={styles.sectionCountText}>
+                    {meals.length} {meals.length === 1 ? 'dish' : 'dishes'}
+                  </Text>
+                </View>
+              </View>
+            }
             refreshControl={
               <RefreshControl
                 refreshing={refreshing}
@@ -205,7 +286,7 @@ const styles = StyleSheet.create({
   searchPromptButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: spacing.xl,
+    marginHorizontal: 20,
     marginVertical: spacing.xs,
     paddingHorizontal: spacing.lg,
     minHeight: 48,
@@ -227,7 +308,7 @@ const styles = StyleSheet.create({
   searchBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.primaryLight,
+    backgroundColor: colors.primarySoft,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
@@ -241,8 +322,136 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   listContent: {
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: 20,
     paddingTop: spacing.sm,
-    paddingBottom: spacing.xxl,
+    paddingBottom: 100,
+  },
+  columnWrapper: {
+    justifyContent: 'space-between',
+  },
+  listHeaderContainer: {
+    marginBottom: spacing.md,
+  },
+  featuredCard: {
+    width: '100%',
+    height: 210,
+    borderRadius: 22,
+    overflow: 'hidden',
+    position: 'relative',
+    marginBottom: spacing.lg,
+    backgroundColor: colors.surface,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  featuredImage: {
+    width: '100%',
+    height: '100%',
+  },
+  featuredOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.38)',
+  },
+  featuredTopRow: {
+    position: 'absolute',
+    top: 14,
+    left: 14,
+    right: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  featuredBadge: {
+    backgroundColor: 'rgba(229, 65, 45, 0.95)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 12,
+  },
+  featuredBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.6,
+  },
+  featuredHeartBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  featuredHeartBtnActive: {
+    backgroundColor: '#FFFFFF',
+  },
+  featuredBottom: {
+    position: 'absolute',
+    bottom: 14,
+    left: 14,
+    right: 14,
+  },
+  featuredTagsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 6,
+  },
+  featuredCategoryPill: {
+    backgroundColor: colors.accentGreen,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  featuredCategoryText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+  },
+  featuredAreaText: {
+    color: 'rgba(255, 255, 255, 0.9)',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  featuredTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    lineHeight: 25,
+    letterSpacing: -0.3,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.xs,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: colors.textPrimary,
+    letterSpacing: -0.3,
+  },
+  sectionCountText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textSecondary,
+    backgroundColor: colors.surface,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.surfaceBorder,
   },
 });

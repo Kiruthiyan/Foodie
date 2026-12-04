@@ -10,15 +10,25 @@ import {
   Platform,
   ScrollView,
   Alert,
+  ImageBackground,
+  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { FoodieLogo } from '../../components/FoodieHeader';
 import { authService } from './authService';
-import { validateUsername, validatePassword, validateEmail, validateName } from '../../utils/validation';
+import {
+  validateUsername,
+  validatePassword,
+  validateEmail,
+  validateName,
+} from '../../utils/validation';
 import { colors } from '../../theme/colors';
-import { typography } from '../../theme/typography';
-import { spacing, layout } from '../../theme/spacing';
+import { spacing } from '../../theme/spacing';
+
+const { height: screenHeight } = Dimensions.get('window');
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const heroFoodImage = require('../../../assets/hero_food.jpg');
 
 interface RegisterScreenProps {
   navigation: {
@@ -75,7 +85,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
         'Your profile was registered successfully! You can now log in using the demo credentials.',
         [
           {
-            text: 'Proceed to Sign In',
+            text: 'Go to Log in',
             onPress: () => navigation.navigate('Login'),
           },
         ]
@@ -88,129 +98,156 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View style={styles.container}>
       <KeyboardAvoidingView
-        style={styles.container}
+        style={styles.keyboardView}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
+          bounces={false}
           showsVerticalScrollIndicator={false}
         >
-          {/* Top Bar */}
-          <View style={styles.topBar}>
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => navigation.goBack()}
-              accessibilityRole="button"
-              accessibilityLabel="Back to sign in"
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Feather name="arrow-left" size={20} color={colors.textPrimary} />
-            </TouchableOpacity>
-            <FoodieLogo />
-            <View style={{ width: 40 }} />
-          </View>
+          {/* Top Hero Banner matching Login Screen */}
+          <ImageBackground
+            source={heroFoodImage}
+            style={styles.heroBackground}
+            resizeMode="cover"
+          >
+            <View style={styles.heroOverlay}>
+              <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeHeader}>
+                <View style={styles.topNavigationRow}>
+                  <TouchableOpacity
+                    style={styles.backCircleButton}
+                    onPress={() => navigation.goBack()}
+                    activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel="Back to login"
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  >
+                    <Feather name="arrow-left" size={20} color={colors.textPrimary} />
+                  </TouchableOpacity>
+                  <View style={styles.brandContainer}>
+                    <FoodieLogo size="large" showTagline={true} />
+                  </View>
+                  <View style={styles.placeholderBox} />
+                </View>
+              </SafeAreaView>
+            </View>
+          </ImageBackground>
 
-          {/* Title */}
-          <View style={styles.heroSection}>
-            <Text style={styles.title}>Join Foodie</Text>
-            <Text style={styles.subtitle}>
-              Save your culinary journeys, explore trending recipes, and share your favorites.
+          {/* Warm Cream Bottom Sheet matching Login Screen */}
+          <View style={styles.bottomSheet}>
+            <Text style={styles.screenTitle}>Create account</Text>
+            <Text style={styles.screenSubtitle}>
+              Join Foodie to save your favorite dishes and explore recipes.
             </Text>
-          </View>
 
-          {/* Form Card */}
-          <View style={styles.card}>
+            {/* Error Banner */}
             {error && (
-              <View style={styles.errorBox}>
+              <View style={styles.errorBanner}>
                 <Feather name="alert-circle" size={16} color={colors.error} style={{ marginRight: 8 }} />
-                <Text style={styles.errorText}>{error}</Text>
+                <Text style={styles.errorBannerText}>{error}</Text>
               </View>
             )}
 
-            {/* Name Fields */}
+            {/* First & Last Name Row */}
             <View style={styles.nameRow}>
-              <View style={[styles.fieldGroup, { flex: 1 }]}>
-                <Text style={styles.label}>First Name</Text>
-                <View style={[styles.inputBox, !!firstNameError && styles.inputBoxError]}>
+              <View style={[styles.inputGroup, { flex: 1 }]}>
+                <View style={[styles.pillInputBox, !!firstNameError && styles.pillInputBoxError]}>
                   <TextInput
-                    style={styles.input}
+                    style={styles.textInputField}
                     value={firstName}
                     onChangeText={setFirstName}
-                    placeholder="Emily"
+                    placeholder="First name"
                     placeholderTextColor={colors.textMuted}
                     accessibilityLabel="First Name"
                   />
                 </View>
-                {firstNameError ? <Text style={styles.fieldError}>{firstNameError}</Text> : null}
+                {firstNameError ? (
+                  <View style={styles.errorRow}>
+                    <Feather name="alert-circle" size={12} color={colors.error} style={{ marginRight: 3 }} />
+                    <Text style={styles.fieldErrorText}>{firstNameError}</Text>
+                  </View>
+                ) : null}
               </View>
 
-              <View style={[styles.fieldGroup, { flex: 1 }]}>
-                <Text style={styles.label}>Last Name</Text>
-                <View style={[styles.inputBox, !!lastNameError && styles.inputBoxError]}>
+              <View style={[styles.inputGroup, { flex: 1 }]}>
+                <View style={[styles.pillInputBox, !!lastNameError && styles.pillInputBoxError]}>
                   <TextInput
-                    style={styles.input}
+                    style={styles.textInputField}
                     value={lastName}
                     onChangeText={setLastName}
-                    placeholder="Johnson"
+                    placeholder="Last name"
                     placeholderTextColor={colors.textMuted}
                     accessibilityLabel="Last Name"
                   />
                 </View>
-                {lastNameError ? <Text style={styles.fieldError}>{lastNameError}</Text> : null}
+                {lastNameError ? (
+                  <View style={styles.errorRow}>
+                    <Feather name="alert-circle" size={12} color={colors.error} style={{ marginRight: 3 }} />
+                    <Text style={styles.fieldErrorText}>{lastNameError}</Text>
+                  </View>
+                ) : null}
               </View>
             </View>
 
-            {/* Username */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Username</Text>
-              <View style={[styles.inputBox, !!usernameError && styles.inputBoxError]}>
-                <Feather name="user" size={18} color={colors.textMuted} style={styles.fieldIcon} />
+            {/* Username Input Pill */}
+            <View style={styles.inputGroup}>
+              <View style={[styles.pillInputBox, !!usernameError && styles.pillInputBoxError]}>
+                <Feather name="user" size={18} color={colors.textMuted} style={styles.inputLeftIcon} />
                 <TextInput
-                  style={styles.input}
+                  style={styles.textInputField}
                   value={username}
                   onChangeText={setUsername}
-                  placeholder="Choose username"
+                  placeholder="Username"
                   placeholderTextColor={colors.textMuted}
                   autoCapitalize="none"
                   autoCorrect={false}
                   accessibilityLabel="Username"
                 />
               </View>
-              {usernameError ? <Text style={styles.fieldError}>{usernameError}</Text> : null}
+              {usernameError ? (
+                <View style={styles.errorRow}>
+                  <Feather name="alert-circle" size={12} color={colors.error} style={{ marginRight: 3 }} />
+                  <Text style={styles.fieldErrorText}>{usernameError}</Text>
+                </View>
+              ) : null}
             </View>
 
-            {/* Email */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Email Address</Text>
-              <View style={[styles.inputBox, !!emailError && styles.inputBoxError]}>
-                <Feather name="mail" size={18} color={colors.textMuted} style={styles.fieldIcon} />
+            {/* Email Input Pill */}
+            <View style={styles.inputGroup}>
+              <View style={[styles.pillInputBox, !!emailError && styles.pillInputBoxError]}>
+                <Feather name="mail" size={18} color={colors.textMuted} style={styles.inputLeftIcon} />
                 <TextInput
-                  style={styles.input}
+                  style={styles.textInputField}
                   value={email}
                   onChangeText={setEmail}
-                  placeholder="name@example.com"
+                  placeholder="Email address"
                   placeholderTextColor={colors.textMuted}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   accessibilityLabel="Email Address"
                 />
               </View>
-              {emailError ? <Text style={styles.fieldError}>{emailError}</Text> : null}
+              {emailError ? (
+                <View style={styles.errorRow}>
+                  <Feather name="alert-circle" size={12} color={colors.error} style={{ marginRight: 3 }} />
+                  <Text style={styles.fieldErrorText}>{emailError}</Text>
+                </View>
+              ) : null}
             </View>
 
-            {/* Password */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Password</Text>
-              <View style={[styles.inputBox, !!passwordError && styles.inputBoxError]}>
-                <Feather name="lock" size={18} color={colors.textMuted} style={styles.fieldIcon} />
+            {/* Password Input Pill */}
+            <View style={styles.inputGroup}>
+              <View style={[styles.pillInputBox, !!passwordError && styles.pillInputBoxError]}>
+                <Feather name="lock" size={18} color={colors.textMuted} style={styles.inputLeftIcon} />
                 <TextInput
-                  style={styles.input}
+                  style={styles.textInputField}
                   value={password}
                   onChangeText={setPassword}
-                  placeholder="Create a password"
+                  placeholder="Password"
                   placeholderTextColor={colors.textMuted}
                   secureTextEntry={!showPassword}
                   accessibilityLabel="Password"
@@ -229,192 +266,233 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
                   />
                 </TouchableOpacity>
               </View>
-              {passwordError ? <Text style={styles.fieldError}>{passwordError}</Text> : null}
+              {passwordError ? (
+                <View style={styles.errorRow}>
+                  <Feather name="alert-circle" size={12} color={colors.error} style={{ marginRight: 3 }} />
+                  <Text style={styles.fieldErrorText}>{passwordError}</Text>
+                </View>
+              ) : null}
             </View>
 
-            {/* Submit */}
+            {/* Create Account Button */}
             <TouchableOpacity
-              style={styles.submitButton}
+              style={styles.createButton}
               onPress={handleRegister}
               disabled={isLoading}
               activeOpacity={0.88}
               accessibilityRole="button"
-              accessibilityLabel="Create Account"
+              accessibilityLabel="Create account"
             >
               {isLoading ? (
                 <ActivityIndicator color={colors.textInverse} size="small" />
               ) : (
-                <Text style={styles.submitButtonText}>Create Account</Text>
+                <Text style={styles.createButtonText}>Create account</Text>
               )}
             </TouchableOpacity>
-          </View>
 
-          {/* Footer Back Link */}
-          <View style={styles.footerRow}>
-            <Text style={styles.footerText}>Already have an account? </Text>
-            <TouchableOpacity
-              onPress={() => navigation.navigate('Login')}
-              accessibilityRole="button"
-              accessibilityLabel="Sign in"
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Text style={styles.footerLink}>Sign In</Text>
-            </TouchableOpacity>
+            {/* Back to Login Footer */}
+            <View style={styles.loginFooterRow}>
+              <Text style={styles.alreadyHaveText}>Already have an account? </Text>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('Login')}
+                accessibilityRole="button"
+                accessibilityLabel="Log in"
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Text style={styles.logInLink}>Log in</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  safeArea: {
+  container: {
     flex: 1,
     backgroundColor: colors.background,
   },
-  container: {
+  keyboardView: {
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xxxl,
+    flexGrow: 1,
+    minHeight: screenHeight,
   },
-  topBar: {
+  heroBackground: {
+    width: '100%',
+    height: screenHeight * 0.38,
+    justifyContent: 'flex-start',
+  },
+  heroOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+  },
+  safeHeader: {
+    paddingHorizontal: 20,
+    paddingTop: spacing.md,
+  },
+  topNavigationRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing.xl,
   },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
+  backCircleButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  brandContainer: {
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heroSection: {
-    marginBottom: spacing.xl,
+  placeholderBox: {
+    width: 42,
   },
-  title: {
-    ...typography.h1,
-    fontSize: 30,
-    color: colors.textPrimary,
-    marginBottom: spacing.xs,
-  },
-  subtitle: {
-    ...typography.bodyLarge,
-    color: colors.textSecondary,
-    lineHeight: 22,
-  },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    padding: spacing.xl,
+  bottomSheet: {
+    flex: 1,
+    backgroundColor: colors.background,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    marginTop: -32,
+    paddingHorizontal: 20,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.xxxl,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 12,
-    elevation: 3,
-    gap: spacing.md,
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    elevation: 8,
   },
-  errorBox: {
+  screenTitle: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: colors.textPrimary,
+    letterSpacing: -0.5,
+    marginBottom: 4,
+  },
+  screenSubtitle: {
+    fontSize: 14,
+    color: colors.textSecondary,
+    marginBottom: spacing.lg,
+    lineHeight: 20,
+  },
+  errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.errorLight,
     borderWidth: 1,
     borderColor: colors.errorBorder,
-    borderRadius: layout.borderRadiusMd,
+    borderRadius: 14,
     padding: spacing.md,
+    marginBottom: spacing.lg,
   },
-  errorText: {
-    ...typography.body,
+  errorBannerText: {
+    fontSize: 13,
     color: colors.error,
+    fontWeight: '500',
     flex: 1,
   },
   nameRow: {
     flexDirection: 'row',
     gap: spacing.md,
+    marginBottom: spacing.md,
   },
-  fieldGroup: {
-    gap: 6,
+  inputGroup: {
+    marginBottom: spacing.md,
   },
-  label: {
-    ...typography.captionBold,
-    color: colors.textPrimary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  inputBox: {
+  pillInputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
     borderColor: colors.surfaceBorder,
-    borderRadius: layout.borderRadiusMd,
-    minHeight: layout.minTouchTarget,
+    borderRadius: 16,
+    minHeight: 52,
     paddingHorizontal: spacing.md,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 3,
+    elevation: 1,
   },
-  inputBoxError: {
+  pillInputBoxError: {
     borderColor: colors.error,
-    backgroundColor: colors.errorLight,
+    backgroundColor: '#FFF8F7',
   },
-  fieldIcon: {
-    marginRight: spacing.sm,
+  inputLeftIcon: {
+    marginRight: 10,
   },
-  input: {
+  textInputField: {
     flex: 1,
-    ...typography.bodyLarge,
+    fontSize: 15,
     color: colors.textPrimary,
-    minHeight: layout.minTouchTarget,
-    paddingVertical: spacing.sm,
+    minHeight: 48,
   },
   eyeToggle: {
-    width: 36,
-    height: 36,
+    padding: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  fieldError: {
-    ...typography.caption,
-    color: colors.error,
+  errorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4,
+    marginLeft: 4,
   },
-  submitButton: {
+  fieldErrorText: {
+    fontSize: 12,
+    color: colors.error,
+    fontWeight: '500',
+  },
+  createButton: {
     minHeight: 52,
-    borderRadius: layout.borderRadiusMd,
+    borderRadius: 26,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: spacing.md,
+    marginTop: spacing.sm,
+    marginBottom: spacing.lg,
     shadowColor: colors.primary,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.28,
+    shadowOpacity: 0.3,
     shadowRadius: 10,
     elevation: 4,
   },
-  submitButtonText: {
-    ...typography.button,
+  createButtonText: {
     color: colors.textInverse,
     fontSize: 16,
     fontWeight: '700',
   },
-  footerRow: {
+  loginFooterRow: {
     flexDirection: 'row',
-    justifyContent: 'center',
     alignItems: 'center',
-    marginTop: spacing.xl,
+    justifyContent: 'center',
+    marginTop: spacing.xs,
+    paddingBottom: spacing.lg,
   },
-  footerText: {
-    ...typography.body,
+  alreadyHaveText: {
+    fontSize: 14,
     color: colors.textSecondary,
+    fontWeight: '500',
   },
-  footerLink: {
-    ...typography.bodyBold,
+  logInLink: {
+    fontSize: 14,
     color: colors.primary,
+    fontWeight: '700',
   },
 });
