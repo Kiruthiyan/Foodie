@@ -3,6 +3,7 @@ import { ScrollView, Text, TouchableOpacity, StyleSheet, View } from 'react-nati
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '../theme/ThemeContext';
 import { layout } from '../theme/spacing';
+import { haptics } from '../utils/haptics';
 
 interface CategoryChipsProps {
   categories: { idCategory?: string; strCategory: string }[];
@@ -38,7 +39,11 @@ export const CategoryChips: React.FC<CategoryChipsProps> = ({
                   borderColor: isSelected ? colors.primary : colors.surfaceBorder,
                 },
               ]}
-              onPress={() => onSelectCategory(item.strCategory)}
+              onPress={() => {
+                if (isSelected) return;
+                haptics.light();
+                onSelectCategory(item.strCategory);
+              }}
               activeOpacity={0.8}
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}
@@ -48,7 +53,7 @@ export const CategoryChips: React.FC<CategoryChipsProps> = ({
                 <Feather
                   name="check"
                   size={14}
-                  color={colors.textInverse}
+                  color={colors.onPrimary}
                   style={styles.checkIcon}
                 />
               )}
@@ -56,7 +61,7 @@ export const CategoryChips: React.FC<CategoryChipsProps> = ({
                 style={[
                   styles.chipText,
                   {
-                    color: isSelected ? colors.textInverse : colors.textSecondary,
+                    color: isSelected ? colors.onPrimary : colors.textSecondary,
                     fontWeight: isSelected ? '700' : '600',
                   },
                 ]}
@@ -83,7 +88,7 @@ const styles = StyleSheet.create({
   },
   chip: {
     flexDirection: 'row',
-    minHeight: 40,
+    minHeight: layout.minTouchTarget,
     paddingHorizontal: 14,
     borderRadius: layout.borderRadiusPill,
     borderWidth: 1,

@@ -12,8 +12,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Feather } from '@expo/vector-icons';
 import { useGetRecipeByIdQuery } from '../../api/mealDbApi';
-import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { toggleFavouriteRecipe } from '../favourites/favouritesSlice';
+import { useAppSelector } from '../../store/hooks';
+import { useFavouriteActions } from '../favourites/useFavouriteActions';
+import { FavouriteButton } from '../../components/FavouriteButton';
 import { LoadingState, ErrorState, EmptyState } from '../../components/States';
 import { RootStackParamList } from '../../navigation/types';
 import { useTheme } from '../../theme/ThemeContext';
@@ -23,8 +24,6 @@ type RecipeDetailsProps = NativeStackScreenProps<RootStackParamList, 'RecipeDeta
 
 export const RecipeDetailsScreen: React.FC<RecipeDetailsProps> = ({ route, navigation }) => {
   const { recipeId } = route.params;
-  const dispatch = useAppDispatch();
-  const { user } = useAppSelector((state) => state.auth);
   const favourites = useAppSelector((state) => state.favourites.items);
   const { colors, typography } = useTheme();
   const [imageError, setImageError] = useState(false);
@@ -47,21 +46,16 @@ export const RecipeDetailsScreen: React.FC<RecipeDetailsProps> = ({ route, navig
       .filter((step) => step.length > 0);
   }, [recipe?.instructions]);
 
+  const { toggle } = useFavouriteActions();
   const handleToggleFavourite = () => {
-    if (recipe && user?.id) {
-      dispatch(
-        toggleFavouriteRecipe({
-          recipe: {
-            idMeal: recipe.id,
-            strMeal: recipe.title,
-            strMealThumb: recipe.thumbnail,
-            strCategory: recipe.category,
-            strArea: recipe.area,
-          },
-          userId: user.id,
-        })
-      );
-    }
+    if (!recipe) return;
+    toggle({
+      idMeal: recipe.id,
+      strMeal: recipe.title,
+      strMealThumb: recipe.thumbnail,
+      strCategory: recipe.category,
+      strArea: recipe.area,
+    });
   };
 
   const handleOpenLink = (url?: string | null) => {
@@ -95,31 +89,12 @@ export const RecipeDetailsScreen: React.FC<RecipeDetailsProps> = ({ route, navig
         </TouchableOpacity>
 
         {recipe ? (
-          <TouchableOpacity
-            style={[
-              styles.headerHeartBtn,
-              {
-                backgroundColor: isFavourite ? colors.primary : colors.surface,
-                borderColor: isFavourite ? colors.primary : colors.surfaceBorder,
-              },
-            ]}
+          <FavouriteButton
+            isFavourite={isFavourite}
+            title={recipe.title}
             onPress={handleToggleFavourite}
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityState={{ selected: isFavourite }}
-            accessibilityLabel={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
-          >
-            <Feather
-              name="heart"
-              size={18}
-              color={isFavourite ? colors.textInverse : colors.textPrimary}
-            />
-            {isFavourite && (
-              <View style={[styles.savedCheckBadge, { backgroundColor: colors.accentGreen }]}>
-                <Feather name="check" size={8} color={colors.textInverse} />
-              </View>
-            )}
-          </TouchableOpacity>
+            size={40}
+          />
         ) : null}
       </View>
 

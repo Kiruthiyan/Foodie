@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 import { store } from './src/store';
 import { RootNavigator } from './src/navigation/RootNavigator';
+import { SnackbarProvider } from './src/components/Snackbar';
 import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
 
 const AppContent: React.FC = () => {
@@ -17,7 +18,9 @@ const AppContent: React.FC = () => {
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <RootNavigator />
+      <SnackbarProvider>
+        <RootNavigator />
+      </SnackbarProvider>
     </>
   );
 };

@@ -1,17 +1,18 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, FlatList, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, FlatList, StyleSheet, ActivityIndicator, Pressable } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { CompositeNavigationProp } from '@react-navigation/native';
-import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import { useAppSelector } from '../../store/hooks';
 import {
   useGetCategoriesQuery,
   useSearchRecipesByNameQuery,
   useFilterByCategoryQuery,
   MealSummary,
 } from '../../api/mealDbApi';
-import { toggleFavouriteRecipe } from '../favourites/favouritesSlice';
+import { useFavouriteActions } from '../favourites/useFavouriteActions';
 import { FoodieHeader } from '../../components/FoodieHeader';
 import { SearchBar } from '../../components/SearchBar';
 import { CategoryChips } from '../../components/CategoryChips';
@@ -32,8 +33,6 @@ interface SearchScreenProps {
 }
 
 export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation }) => {
-  const dispatch = useAppDispatch();
-  const { user } = useAppSelector((state) => state.auth);
   const favourites = useAppSelector((state) => state.favourites.items);
   const { colors } = useTheme();
 
@@ -92,22 +91,15 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation }) => {
     setSelectedCategory('All');
   };
 
-  const handleToggleFavourite = (meal: MealSummary) => {
-    if (user?.id) {
-      dispatch(
-        toggleFavouriteRecipe({
-          recipe: {
-            idMeal: meal.idMeal,
-            strMeal: meal.strMeal,
-            strMealThumb: meal.strMealThumb,
-            strCategory: meal.strCategory || selectedCategory,
-            strArea: meal.strArea,
-          },
-          userId: user.id,
-        })
-      );
-    }
-  };
+  const { toggle } = useFavouriteActions();
+  const handleToggleFavourite = (meal: MealSummary) =>
+    toggle({
+      idMeal: meal.idMeal,
+      strMeal: meal.strMeal,
+      strMealThumb: meal.strMealThumb,
+      strCategory: meal.strCategory || (selectedCategory !== 'All' ? selectedCategory : undefined),
+      strArea: meal.strArea,
+    });
 
   return (
     <SafeAreaView
@@ -137,6 +129,17 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation }) => {
             {hasCategoryFilter ? ` in ${selectedCategory}` : ''}
             {debouncedQuery.trim() ? ` matching "${debouncedQuery.trim()}"` : ''}
           </Text>
+          {(rawSearchQuery.length > 0 || hasCategoryFilter) && !(isFetching || isDebouncing) && (
+            <Pressable
+              onPress={handleClearFilters}
+              style={styles.resetButton}
+              accessibilityRole="button"
+              accessibilityLabel="Reset search and category filter"
+            >
+              <Feather name="rotate-ccw" size={13} color={colors.primaryAccent} />
+              <Text style={[styles.fetchingText, { color: colors.primaryAccent }]}>Reset</Text>
+            </Pressable>
+          )}
           {(isFetching || isDebouncing) && (
             <View style={styles.fetchingPill}>
               <ActivityIndicator size="small" color={colors.primaryAccent} />
@@ -217,7 +220,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingBottom: spacing.xs,
-    minHeight: 24,
+    minHeight: 44,
+  },
+  resetButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    minHeight: 44,
+    paddingLeft: 12,
   },
   statusText: {
     fontSize: 12,
