@@ -10,3 +10,14 @@ yarn-error.log*
 coverage/
 .jest-cache/
 .tmp/
+
+# Secrets, signing keys, local tooling
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.p8
+*.key
+*.mobileprovision
+.claude/settings.local.json

@@ -25,17 +25,15 @@ Captured from the running app on an Android device after the final UI/UX pass (t
 | :---: | :---: | :---: |
 | ![Login](assets/screenshots/login.jpeg) | ![Sign Up](assets/screenshots/signup.jpeg) | ![Home](assets/screenshots/home.jpeg) |
 
-| Smart Search (Find Recipes + category chips) | Favourites | Profile |
-| :---: | :---: | :---: |
-| ![Smart Search](assets/screenshots/smart_search.jpeg) | ![Favourites](assets/screenshots/favourites.jpeg) | ![Profile](assets/screenshots/profile.jpeg) |
+| Recipe Details | Smart Search (debounced query + chips) | Favourites | Profile |
+| :---: | :---: | :---: | :---: |
+| ![Recipe Details](assets/screenshots/details.jpeg) | ![Smart Search](assets/screenshots/smart_search.jpeg) | ![Favourites](assets/screenshots/favourites.jpeg) | ![Profile](assets/screenshots/profile.jpeg) |
 
 **Persistent Dark Mode** (toggled from Profile)
 
 | Login | Sign Up | Home | Favourites |
 | :---: | :---: | :---: | :---: |
 | ![Login dark](assets/screenshots/login_dark.jpeg) | ![Sign Up dark](assets/screenshots/signup_dark.jpeg) | ![Home dark](assets/screenshots/home_dark.jpeg) | ![Favourites dark](assets/screenshots/favourites_dark.jpeg) |
-
-*Recipe Details screenshot: pending capture (add `assets/screenshots/details.jpeg`).*
 
 ---
 
@@ -209,16 +207,16 @@ For asynchronous recipe discovery, **Redux Toolkit's RTK Query** was selected ov
 ## 🎬 3-Minute Narrated Demo Outline
 
 ### Part 1: App Flow & Features (~1 Minute)
-- **0:00 - 0:20 | Login & Session**: Launch app, showcase splash, enter demo credentials (`emilys` / `emilyspass`) or tap demo chip. Show successful sign-in leading to Home with personalized greeting "Hello, Emily 👋".
+- **0:00 - 0:20 | Login & Session**: Launch app, showcase splash, enter demo credentials (`emilys` / `emilyspass`) or expand "Demo accounts" and pick one. Show successful sign-in leading to Home with personalized greeting "Hello, Emily".
 - **0:20 - 0:35 | Recipe Discovery & Details**: Scroll through TheMealDB recipe cards on Home. Tap "Teriyaki Chicken Casserole" to navigate to Recipe Details (passing only `recipeId`). Highlight independent fetch, ingredients table with measurements, and step-by-step instructions.
 - **0:35 - 0:45 | Favourites & Restart Persistence**: Tap the floating heart button on the recipe photo. Navigate to the Favourites tab to verify the recipe appears. Explain that closing and relaunching the app preserves the saved recipe via AsyncStorage and restores the session via SecureStore.
-- **0:45 - 1:00 | Smart Search (Twist)**: Open the Search tab. Type "chicken", observe that requests are debounced, select the "Chicken" category chip, demonstrate combined results, test a no-match query ("burger" in "Chicken") showing "No recipes found", and tap "Clear filters".
+- **0:45 - 1:00 | Smart Search (Twist)**: Open the Search tab. Type "chicken", observe that requests are debounced, select the "Chicken" category chip, demonstrate combined results, test a no-match query ("burger" in "Chicken") showing "No recipes found", and tap "Reset" / "Clear filters".
 
 ### Part 2: Code Walkthrough & Technical Architecture (~2 Minutes)
 - **1:00 - 1:25 | Navigation & Auth Architecture**: Walk through `src/navigation/RootNavigator.tsx` and `MainTabNavigator.tsx`, explaining route typing in `types.ts`, the separate auth stack, and token storage in `expo-secure-store`.
 - **1:25 - 1:45 | State Management & RTK Query**: Open `src/api/mealDbApi.ts` and `src/store/index.ts`. Explain why RTK Query was chosen (caching, query deduplication, auto lifecycle states) and show the endpoint definitions.
 - **1:45 - 2:05 | Smart Search Deep-Dive**: Open `src/features/search/SearchScreen.tsx` and `src/utils/debounce.ts`. Walk through the 350ms debounce hook, category chip handling, and the `useMemo` combined filter algorithm preventing race conditions.
-- **2:05 - 2:30 | Persistence & Test Suite**: Show `src/features/favourites/favouritesStorage.ts` highlighting per-user storage isolation (`foodie_favourites_${userId}`). Open terminal and run `npm test` demonstrating the 27 passing tests across 4 test suites.
+- **2:05 - 2:30 | Persistence & Test Suite**: Show `src/features/favourites/favouritesStorage.ts` highlighting per-user storage isolation (`foodie_favourites_${userId}`). Open terminal and run `npm test` demonstrating the 69 passing tests across 7 test suites.
 
 ---
 
