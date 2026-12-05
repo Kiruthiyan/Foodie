@@ -19,34 +19,23 @@ The app uses **DummyJSON** for user authentication, storing session tokens exclu
 
 ## 📸 Screenshots
 
-Captured from the running app after the final UI/UX pass.
+Captured from the running app on an Android device after the final UI/UX pass (the floating gear icon is a device overlay, not part of Foodie).
 
-| Login | Sign Up | Home |
+| Login | Sign Up | Home (carousel + recipe grid) |
 | :---: | :---: | :---: |
 | ![Login](assets/screenshots/login.jpeg) | ![Sign Up](assets/screenshots/signup.jpeg) | ![Home](assets/screenshots/home.jpeg) |
 
-| Smart Search | Favourites | Profile |
+| Smart Search (Find Recipes + category chips) | Favourites | Profile |
 | :---: | :---: | :---: |
 | ![Smart Search](assets/screenshots/smart_search.jpeg) | ![Favourites](assets/screenshots/favourites.jpeg) | ![Profile](assets/screenshots/profile.jpeg) |
 
-**Dark Mode** (persistent, toggled from Profile)
+**Persistent Dark Mode** (toggled from Profile)
 
 | Login | Sign Up | Home | Favourites |
 | :---: | :---: | :---: | :---: |
 | ![Login dark](assets/screenshots/login_dark.jpeg) | ![Sign Up dark](assets/screenshots/signup_dark.jpeg) | ![Home dark](assets/screenshots/home_dark.jpeg) | ![Favourites dark](assets/screenshots/favourites_dark.jpeg) |
 
----: | :---: | :---: |
-| ![Login Screen](assets/screenshots/login.png) | ![Home Feed](assets/screenshots/home.png) | ![Recipe Details](assets/screenshots/details.png) |
-| *Branded header, validation & demo accounts* | *Personalized greeting & categories* | *Independent fetch, ingredients & instructions* |
-
-| 4. Smart Search (Twist) | 5. Persistent Favourites |
-| :---: | :---: |
-| ![Smart Search](assets/screenshots/smart_search.png) | ![Favourites Screen](assets/screenshots/favourites.png) |
-| *Debounced search combined with category filter* | *Per-user saved recipes with removal* |
-
-- **Dark Mode Screenshot**: *Pending device/emulator capture* (Persistent Dark Mode is implemented and toggled from the Profile screen).
-
-*(Note: the captures in `assets/screenshots/` were taken before the final UI/UX refinement pass (dedicated Login/Sign Up screens, charcoal dark theme, snackbar feedback). They must be re-captured on a device/emulator before submission; none were regenerated automatically).*
+*Recipe Details screenshot: pending capture (add `assets/screenshots/details.jpeg`).*
 
 ---
 
