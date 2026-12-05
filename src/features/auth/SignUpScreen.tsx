@@ -66,15 +66,6 @@ export const SignUpScreen: React.FC<Props> = ({ navigation }) => {
         Join Foodie to save recipes you love.
       </Text>
 
-      <View
-        style={[styles.note, { backgroundColor: colors.accentAmberBg, borderColor: colors.border }]}
-      >
-        <Feather name="info" size={14} color={colors.warning} style={styles.noteIcon} />
-        <Text style={[styles.noteText, { color: colors.textPrimary }]}>
-          Demo mode: registration is simulated and new accounts can&apos;t sign in afterwards.
-        </Text>
-      </View>
-
       {apiError ? (
         <View
           style={[styles.note, { backgroundColor: colors.errorLight, borderColor: colors.errorBorder }]}

@@ -46,7 +46,7 @@ Authentication is powered by the **DummyJSON Auth API** (`https://dummyjson.com/
 | **`michaelw`** | **`michaelwpass`** | Michael Williams | Multi-user persistence test account |
 
 > **⚠️ Simulated Registration Notice**:  
-> Registration triggers `POST https://dummyjson.com/users/add`. DummyJSON responds with mock account details (e.g. ID 209) but does **not** persist new accounts, so a newly registered user cannot sign in afterwards. The Sign Up screen states this in a compact demo-mode note, and after a successful request the user is returned to Sign In with a truthful message asking them to use a demo account. No local password store or fake login is used.
+> Registration triggers `POST https://dummyjson.com/users/add`. DummyJSON responds with mock account details (e.g. ID 209) but does **not** persist new accounts, so a newly registered user cannot sign in afterwards. After a successful request the user is returned to Sign In with a truthful message asking them to use a demo account. No local password store or fake login is used.
 
 **Login hero photo**: "Spaghetti with a minimalist heirloom tomato and basil sauce" by naotakem, licensed [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Spaghetti_with_a_minimalist_heirloom_tomato_and_basil_sauce.jpg); bundled locally as `assets/hero_pasta.jpg`.
 
