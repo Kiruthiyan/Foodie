@@ -70,3 +70,31 @@ export function shouldAutoAdvanceCarousel(cond: AutoAdvanceCondition): boolean {
     !cond.reduceMotion
   );
 }
+
+/**
+ * Builds the data for a seamless loop: [last, ...items, first].
+ * Real item i lives at scroll position i + 1. Single items are not cloned.
+ */
+export function buildLoopedItems<T>(items: T[]): T[] {
+  if (items.length <= 1) return items;
+  return [items[items.length - 1], ...items, items[0]];
+}
+
+/** Maps a scroll position in looped data back to the real item index. */
+export function loopPositionToIndex(position: number, totalItems: number): number {
+  if (totalItems <= 1) return 0;
+  if (position <= 0) return totalItems - 1;
+  if (position >= totalItems + 1) return 0;
+  return position - 1;
+}
+
+/**
+ * When the list rests on a cloned edge slide, returns the real position to jump to
+ * (without animation) so looping is invisible. Returns null when no jump is needed.
+ */
+export function getLoopJumpPosition(position: number, totalItems: number): number | null {
+  if (totalItems <= 1) return null;
+  if (position <= 0) return totalItems;
+  if (position >= totalItems + 1) return 1;
+  return null;
+}

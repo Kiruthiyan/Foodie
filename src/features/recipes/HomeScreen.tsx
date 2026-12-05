@@ -19,10 +19,8 @@ import {
   useFilterByCategoryQuery,
   MealSummary,
 } from '../../api/mealDbApi';
-import {
-  toggleFavouriteRecipe,
-  loadFavouritesForUser,
-} from '../favourites/favouritesSlice';
+import { loadFavouritesForUser } from '../favourites/favouritesSlice';
+import { useFavouriteActions } from '../favourites/useFavouriteActions';
 import { FoodieHeader } from '../../components/FoodieHeader';
 import { FeaturedCarousel } from '../../components/FeaturedCarousel';
 import { partitionFeaturedMeals } from '../../components/carouselUtils';
@@ -102,24 +100,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
     setRefreshing(false);
   }, [isCategoryFilter, refetchCategory, refetchDefault]);
 
+  const { toggle } = useFavouriteActions();
   const handleToggleFavourite = useCallback(
-    (meal: MealSummary) => {
-      if (user?.id) {
-        dispatch(
-          toggleFavouriteRecipe({
-            recipe: {
-              idMeal: meal.idMeal,
-              strMeal: meal.strMeal,
-              strMealThumb: meal.strMealThumb,
-              strCategory: meal.strCategory || selectedCategory,
-              strArea: meal.strArea,
-            },
-            userId: user.id,
-          })
-        );
-      }
-    },
-    [dispatch, user?.id, selectedCategory]
+    (meal: MealSummary) =>
+      toggle({
+        idMeal: meal.idMeal,
+        strMeal: meal.strMeal,
+        strMealThumb: meal.strMealThumb,
+        strCategory: meal.strCategory || (selectedCategory !== 'All' ? selectedCategory : undefined),
+        strArea: meal.strArea,
+      }),
+    [toggle, selectedCategory]
   );
 
   const handlePressRecipe = useCallback(
@@ -211,25 +202,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
                   />
                 )}
 
-                {gridMeals.length > 0 && (
-                  <View style={styles.sectionHeaderRow}>
-                    <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-                      {isCategoryFilter ? `${selectedCategory} Recipes` : 'Explore Recipes'}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.sectionCountText,
-                        {
-                          color: colors.textSecondary,
-                          backgroundColor: colors.surface,
-                          borderColor: colors.surfaceBorder,
-                        },
-                      ]}
-                    >
-                      {gridMeals.length} {gridMeals.length === 1 ? 'dish' : 'dishes'}
-                    </Text>
-                  </View>
-                )}
+                <View style={styles.sectionHeaderRow}>
+                  <Text
+                    style={[styles.sectionTitle, { color: colors.textPrimary }]}
+                    accessibilityRole="header"
+                  >
+                    Explore Recipes
+                  </Text>
+                  <Text style={[styles.sectionCountText, { color: colors.textSecondary }]}>
+                    {meals.length} {meals.length === 1 ? 'recipe' : 'recipes'}
+                    {isCategoryFilter ? ` · ${selectedCategory}` : ''}
+                  </Text>
+                </View>
               </View>
             }
             refreshControl={
@@ -308,10 +292,5 @@ const styles = StyleSheet.create({
   sectionCountText: {
     fontSize: 12,
     fontWeight: '600',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    borderWidth: 1,
-    overflow: 'hidden',
   },
 });
