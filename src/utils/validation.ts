@@ -46,3 +46,32 @@ export const validateName = (name: string, fieldName: string): string | undefine
   }
   return undefined;
 };
+
+export interface LoginFormValues {
+  username: string;
+  password: string;
+}
+
+export interface RegisterFormValues extends LoginFormValues {
+  firstName: string;
+  lastName: string;
+  email: string;
+}
+
+const compact = (errors: ValidationErrors): ValidationErrors =>
+  Object.fromEntries(Object.entries(errors).filter(([, v]) => !!v)) as ValidationErrors;
+
+export const validateLoginForm = (values: LoginFormValues): ValidationErrors =>
+  compact({
+    username: validateUsername(values.username),
+    password: validatePassword(values.password),
+  });
+
+export const validateRegisterForm = (values: RegisterFormValues): ValidationErrors =>
+  compact({
+    firstName: validateName(values.firstName, 'First name'),
+    lastName: validateName(values.lastName, 'Last name'),
+    username: validateUsername(values.username),
+    email: validateEmail(values.email),
+    password: validatePassword(values.password),
+  });

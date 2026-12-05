@@ -45,7 +45,7 @@ export const FoodieLogo: React.FC<FoodieLogoProps> = ({
       </View>
       {showTagline && (
         <Text style={[styles.tagline, isLarge && styles.taglineLarge, { color: taglineColor }]}>
-          Cook something great today
+          Find recipes you&apos;ll love to cook
         </Text>
       )}
     </View>

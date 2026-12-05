@@ -1,7 +1,8 @@
 import { NavigatorScreenParams } from '@react-navigation/native';
 
 export type AuthStackParamList = {
-  Login: undefined;
+  Login: { registered?: boolean } | undefined;
+  SignUp: undefined;
 };
 
 export type MainTabParamList = {

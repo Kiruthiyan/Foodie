@@ -1,6 +1,30 @@
 import { StoredUser } from './authStorage';
 
 const DUMMY_JSON_URL = 'https://dummyjson.com';
+const NETWORK_ERROR_MESSAGE = 'Unable to reach the server. Check your connection and try again.';
+
+/** POSTs JSON and converts transport failures into a friendly message. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function postJson(path: string, body: unknown): Promise<{ ok: boolean; data: any }> {
+  let response: Response;
+  try {
+    response = await fetch(`${DUMMY_JSON_URL}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error(NETWORK_ERROR_MESSAGE);
+  }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let data: any = {};
+  try {
+    data = await response.json();
+  } catch {
+    if (response.ok) throw new Error('Unexpected response from the server. Please try again.');
+  }
+  return { ok: response.ok, data };
+}
 
 export interface LoginResponse {
   id: number;
@@ -33,19 +57,13 @@ export interface RegisterResponse {
 
 export const authService = {
   async login(username: string, password: string): Promise<{ token: string; user: StoredUser }> {
-    const response = await fetch(`${DUMMY_JSON_URL}/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        username: username.trim(),
-        password: password.trim(),
-        expiresInMins: 60 * 24, // 24 hours
-      }),
+    const { ok, data } = await postJson('/auth/login', {
+      username: username.trim(),
+      password: password.trim(),
+      expiresInMins: 60 * 24, // 24 hours
     });
 
-    const data = await response.json();
-
-    if (!response.ok) {
+    if (!ok) {
       throw new Error(data.message || 'Invalid username or password');
     }
 
@@ -67,21 +85,15 @@ export const authService = {
   },
 
   async register(payload: RegisterPayload): Promise<RegisterResponse> {
-    const response = await fetch(`${DUMMY_JSON_URL}/users/add`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        firstName: payload.firstName.trim(),
-        lastName: payload.lastName.trim(),
-        username: payload.username.trim(),
-        email: payload.email.trim(),
-        password: payload.password,
-      }),
+    const { ok, data } = await postJson('/users/add', {
+      firstName: payload.firstName.trim(),
+      lastName: payload.lastName.trim(),
+      username: payload.username.trim(),
+      email: payload.email.trim(),
+      password: payload.password,
     });
 
-    const data = await response.json();
-
-    if (!response.ok) {
+    if (!ok) {
       throw new Error(data.message || 'Registration failed');
     }
 
