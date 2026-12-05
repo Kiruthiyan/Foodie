@@ -63,9 +63,11 @@ Authentication is powered by the **DummyJSON Auth API** (`https://dummyjson.com/
 # Clone and navigate to project root
 cd e:/Foodie
 
-# Install all dependencies
-npm install
+# Install exactly the locked dependencies (use `npm ci` for a reproducible install)
+npm ci
 ```
+
+> **Install note**: a plain resolution reports peer-dependency `ERESOLVE` conflicts that come from the Expo/React Native toolchain itself (`react-native@0.88` optionally wants `@types/react@^19.2`, `jest-expo` pulls a `jest-watch-typeahead` that wants Jest 30 while the project uses Jest 29). They are not runtime issues, and fixing them would mean unrelated upgrades. The committed `.npmrc` sets `legacy-peer-deps=true`, so `npm ci` / `npm install` work as-is. `npm ci` from a clean checkout of the lockfile was verified to install and type-check.
 
 ### Running the App
 ```bash
@@ -84,7 +86,7 @@ npx expo start --web
 
 ### Running Verification & Tests
 ```bash
-# Run automated Jest test suite (67 unit tests across 7 suites)
+# Run automated Jest test suite (69 unit tests across 7 suites)
 npm test
 
 # Run TypeScript compilation check
@@ -226,7 +228,7 @@ For asynchronous recipe discovery, **Redux Toolkit's RTK Query** was selected ov
 | **State Management & Persistence**| 15 | ✅ Completed | Redux Toolkit + RTK Query, per-user AsyncStorage persistence, cross-screen synchronization |
 | **Twist Feature: Smart Search** | 10 | ✅ Completed | Debounced input (350ms), category chips with 'All', multi-criteria filtering, empty states |
 | **UI/UX & Responsiveness** | 10 | ✅ Completed | Warm cream / dark espresso surfaces, tomato red & basil green, Feather icons, >=48dp touch targets |
-| **Code Quality & Testing** | 15 | ✅ Completed | Strict TypeScript, feature-based folders, ESLint passing (0 errors), 67 Jest tests across 7 suites |
+| **Code Quality & Testing** | 15 | ✅ Completed | Strict TypeScript, feature-based folders, ESLint passing (0 errors), 69 Jest tests across 7 suites |
 | **Git History & Documentation** | 5 | ✅ Completed | Feature-based commits, comprehensive README.md, Key Decisions, AI_USAGE.md |
 | **Demo Video** | 5 | ⏳ Manual | 3-minute demo script ready; requires screen recording on device/emulator |
 | **Bonus: Persistent Dark Mode** | 5 | ✅ Completed | Profile toggle, `ThemeProvider`, React Navigation theme sync, `AsyncStorage` persistence |

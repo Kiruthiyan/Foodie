@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Platform, View, StyleSheet, Animated } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { HomeScreen } from '../features/recipes/HomeScreen';
@@ -9,6 +10,7 @@ import { FavouritesScreen } from '../features/favourites/FavouritesScreen';
 import { ProfileScreen } from '../features/profile/ProfileScreen';
 import { MainTabParamList } from './types';
 import { useTheme } from '../theme/ThemeContext';
+import { useSnackbar } from '../components/Snackbar';
 import { haptics } from '../utils/haptics';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -63,6 +65,14 @@ export const MainTabNavigator: React.FC = () => {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const bottomPadding = Math.max(insets.bottom, 8);
+  const tabBarHeight = 54 + bottomPadding;
+  const { setBottomInset } = useSnackbar();
+  const isFocused = useIsFocused(); // false while Recipe Details is pushed on top
+
+  useEffect(() => {
+    setBottomInset(isFocused ? tabBarHeight : 0);
+    return () => setBottomInset(0);
+  }, [isFocused, tabBarHeight, setBottomInset]);
 
   return (
     <Tab.Navigator
@@ -82,7 +92,7 @@ export const MainTabNavigator: React.FC = () => {
           backgroundColor: colors.tabBarBackground,
           borderTopColor: colors.tabBarBorder,
           borderTopWidth: 1,
-          height: 54 + bottomPadding,
+          height: tabBarHeight,
           paddingBottom: bottomPadding,
           paddingTop: 4,
         },

@@ -24,10 +24,10 @@ import { formatRecipeMeta } from './RecipeCard';
 import { haptics } from '../utils/haptics';
 import { useReducedMotion } from '../utils/useReducedMotion';
 import {
-  CAROUSEL_AUTO_ADVANCE_MS,
   buildLoopedItems,
   getLoopJumpPosition,
   loopPositionToIndex,
+  startCarouselTimer,
   shouldAutoAdvanceCarousel,
 } from './carouselUtils';
 
@@ -204,6 +204,7 @@ export const FeaturedCarousel: React.FC<FeaturedCarouselProps> = ({
 
   const goToPosition = useCallback(
     (position: number, animated: boolean) => {
+      draggingRef.current = false; // programmatic scroll: never trigger the manual-swipe haptic
       listRef.current?.scrollToOffset({ offset: position * slideWidth, animated });
       if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
       // Fallback in case no momentum event fires after a programmatic scroll.
@@ -218,10 +219,7 @@ export const FeaturedCarousel: React.FC<FeaturedCarouselProps> = ({
   // Auto-advance every 5s; timer is torn down whenever conditions stop holding.
   useEffect(() => {
     if (!canAutoAdvance) return;
-    const timer = setInterval(() => {
-      goToPosition(positionRef.current + 1, true);
-    }, CAROUSEL_AUTO_ADVANCE_MS);
-    return () => clearInterval(timer);
+    return startCarouselTimer(() => goToPosition(positionRef.current + 1, true));
   }, [canAutoAdvance, goToPosition]);
 
   const handleScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {

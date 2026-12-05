@@ -26,12 +26,11 @@ export interface SnackbarOptions {
 interface SnackbarContextValue {
   show: (options: SnackbarOptions) => void;
   hide: () => void;
+  /** Height of a visible bottom tab bar (0 when none). Set by the tab navigator. */
+  setBottomInset: (height: number) => void;
 }
 
 const SnackbarContext = createContext<SnackbarContextValue | undefined>(undefined);
-
-// Matches MainTabNavigator: 54 content + bottom inset (min 8)
-const TAB_BAR_CONTENT_HEIGHT = 54;
 
 export const SnackbarProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { colors } = useTheme();
@@ -41,6 +40,7 @@ export const SnackbarProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const progress = useRef(new Animated.Value(0)).current;
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const keyRef = useRef(0);
+  const [tabBarHeight, setTabBarHeight] = useState(0);
 
   const clearTimer = () => {
     if (timerRef.current) {
@@ -80,8 +80,13 @@ export const SnackbarProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   useEffect(() => clearTimer, []);
 
-  const value = useMemo(() => ({ show, hide }), [show, hide]);
-  const bottom = TAB_BAR_CONTENT_HEIGHT + Math.max(insets.bottom, 8) + 12;
+  const value = useMemo(
+    () => ({ show, hide, setBottomInset: setTabBarHeight }),
+    [show, hide]
+  );
+  // Tab screens: sit above the tab bar (its height already includes the safe area).
+  // Screens without a tab bar (Recipe Details): sit above the bottom safe area.
+  const bottom = tabBarHeight > 0 ? tabBarHeight + 12 : insets.bottom + 16;
 
   return (
     <SnackbarContext.Provider value={value}>

@@ -98,3 +98,15 @@ export function getLoopJumpPosition(position: number, totalItems: number): numbe
   if (position >= totalItems + 1) return 1;
   return null;
 }
+
+/**
+ * Starts the auto-advance interval and returns its teardown. Used from an effect so every
+ * blur, background, pause, drag or unmount (which flip the effect's condition) clears it.
+ */
+export function startCarouselTimer(
+  onTick: () => void,
+  intervalMs: number = CAROUSEL_AUTO_ADVANCE_MS
+): () => void {
+  const timer = setInterval(onTick, intervalMs);
+  return () => clearInterval(timer);
+}

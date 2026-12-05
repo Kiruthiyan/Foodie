@@ -3,6 +3,7 @@ import {
   getNextCarouselIndex,
   partitionFeaturedMeals,
   shouldAutoAdvanceCarousel,
+  startCarouselTimer,
 } from '../src/components/carouselUtils';
 import { MealSummary } from '../src/api/mealDbApi';
 
@@ -80,5 +81,38 @@ describe('Featured Carousel Logic', () => {
     jest.advanceTimersByTime(CAROUSEL_AUTO_ADVANCE_MS * 2);
     expect(index).toBe(0);
     jest.useRealTimers();
+  });
+});
+
+describe('Carousel timer lifecycle', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('advances every 5 seconds and stops completely after teardown', () => {
+    const onTick = jest.fn();
+    const stop = startCarouselTimer(onTick);
+    jest.advanceTimersByTime(CAROUSEL_AUTO_ADVANCE_MS * 2);
+    expect(onTick).toHaveBeenCalledTimes(2);
+    stop(); // unmount, blur, background, pause or drag all run this teardown
+    jest.advanceTimersByTime(CAROUSEL_AUTO_ADVANCE_MS * 5);
+    expect(onTick).toHaveBeenCalledTimes(2);
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it('disables auto-advance on blur, background, pause, interaction and reduced motion', () => {
+    const base = {
+      itemCount: 3,
+      isFocused: true,
+      isAppActive: true,
+      isPaused: false,
+      isInteracting: false,
+      reduceMotion: false,
+    };
+    expect(shouldAutoAdvanceCarousel(base)).toBe(true);
+    expect(shouldAutoAdvanceCarousel({ ...base, isFocused: false })).toBe(false);
+    expect(shouldAutoAdvanceCarousel({ ...base, isAppActive: false })).toBe(false);
+    expect(shouldAutoAdvanceCarousel({ ...base, isPaused: true })).toBe(false);
+    expect(shouldAutoAdvanceCarousel({ ...base, isInteracting: true })).toBe(false);
+    expect(shouldAutoAdvanceCarousel({ ...base, reduceMotion: true })).toBe(false);
   });
 });
