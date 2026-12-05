@@ -1,88 +1,60 @@
-# AI Usage Statement · Foodie
+# AI Usage Statement - Foodie
 
-> **Course**: IN3210 Mobile Applications Development  
-> **Assignment**: Assignment 2: Build Your Own Discovery App  
-> **Student Index**: `234110`  
-> **Project Name**: Foodie  
+Course: IN3210 Mobile Applications Development, Assignment 2
+Student index: 234110
 
-In compliance with the assignment regulations for IN3210, this document outlines the generative AI tools utilized during the design and development of the **Foodie** mobile application, the specific areas where they provided assistance, and documented cases of critical corrections made to AI-generated output.
+AI tools were used heavily in this project. This document explains what I did myself, what the AI did, and the corrections I asked for or that the AI found.
 
----
+## 1. My contribution
 
-## 1. AI Tools Utilized
+- I studied the assignment document and the lecture material and worked out what the app had to include for my index (Food & Recipes domain, Smart Search twist, dark mode bonus).
+- I defined the features and chose the design direction: the Tomato Red and Basil Green colours, a neutral dark theme, a featured carousel, a two-column grid, and the Login, Sign Up and Profile layouts.
+- I wrote detailed instructions for each round of work and told the AI what to change.
+- I reviewed the running app, found UI/UX problems and asked for corrections (listed in section 4).
+- I tested the app manually on an Android phone, took the screenshots and recorded the demo video.
 
-- **Google Gemini / Antigravity AI Assistant**: Utilized for scaffolding initial component structure, generating boilerplate for Redux Toolkit / RTK Query endpoints, structuring Jest unit test suites, and refining TypeScript interfaces.
+## 2. AI assistance
 
----
+Tools: Google Gemini / Antigravity assistant for the first build, and Claude Code for the later refinement and documentation.
 
-## 2. Areas Where AI Assisted
+The AI wrote most of the code from my instructions, including:
 
-1. **Boilerplate and Interface Definitions**:
-   - Defining typed models for TheMealDB API responses (`MealSummary`, `RawMealDetails`, `CategoryItem`).
-   - Scaffolding the React Navigation stack and bottom tab type definitions (`RootStackParamList`, `MainTabParamList`).
+- Project setup, Redux Toolkit and RTK Query endpoints, navigation and typed route params.
+- Authentication, SecureStore session handling, favourites storage and the Smart Search logic.
+- The UI refinement: theme tokens, Login and Sign Up screens, carousel, recipe cards, snackbar, haptics and Profile.
+- Debugging, running the type check, lint and Jest, and writing the Jest tests.
+- Drafting this README and this statement.
 
-2. **Test Suite Generation**:
-   - Creating initial unit test assertions for validation rules (`validateUsername`, `validatePassword`, `validateEmail`).
-   - Setting up test scenarios for the Smart Search filter algorithm edge cases.
+I did not write every line of code by hand, and I did not independently re-check every automated result.
 
-3. **Theme & Token Architecture**:
-   - Structuring design token objects for light and dark themes (warm cream `#FAF5EE`, dark espresso `#141210`, tomato red `#C83220` / `#D33828`, basil green `#2E7D32` / `#66BB6A`), spacing, and typography into a cohesive `ThemeProvider` with `AsyncStorage` persistence.
+## 3. Corrections from earlier development
 
-4. **UI/UX Audit & Accessibility Refinements**:
-   - Auditing screens against WCAG AA contrast, >=48dp touch targets, safe-area inset handling in bottom tabs, skeleton loading states, and step-by-step recipe instruction formatting.
+These are recorded in the repository history and earlier versions of this file.
 
----
+- **Jest and immer:** `npm test` failed with `SyntaxError: Unexpected token 'export'` from `immer`. The fix was a `moduleNameMapper` entry in `jest.config.js` that points `immer` to its CommonJS build.
+- **Favourites shared between users:** the first storage helper used one fixed key, so a second user on the same phone would see the first user's favourites. It was changed to a key per user ID, and the in-memory list is cleared on logout.
+- **Search by name and category together:** the first version assumed TheMealDB accepts both in one request, which it does not. Smart Search now loads the category list and filters the name on the device.
 
-## 3. Genuine Corrections Made to AI-Generated Output
+## 4. Corrections based on my feedback (final refinement)
 
-> **[FOR USER REVIEW - CONFIRM THIS EXAMPLE IN YOUR OWN WORDS DURING TECHNICAL CODE WALKTHROUGH]**
+| Area | Original issue | My feedback | Solution | Why it was needed |
+| :--- | :--- | :--- | :--- | :--- |
+| Dark mode colours | The dark theme was brownish and the red accent looked pale. | I asked for a neutral charcoal theme with specific colours and for contrast to be checked. | New palette (background #121212, cards #1E1E1E, accent #FF5252, green #81C784). A Jest test checks contrast of key text and button colours in both themes. | Brown tones looked dated and low contrast hurts readability. |
+| Carousel image lines | Thin horizontal lines were visible across the carousel image. | I pointed out the lines and asked for a smooth gradient. | The overlay made of stacked strips was replaced by one `expo-linear-gradient`. | The strips left visible seams on the food photo. |
+| Login and Sign Up | One screen with a Sign In / Sign Up switch, empty space at the bottom, cramped top, and a large technical warning. | I asked for separate professional screens with a food photo, a better layout and a shorter, honest message. | Two screens sharing one layout. The photo area grows to fill spare height. The registration note is now one line on the Login screen after sign up. I later asked for the note on the Sign Up screen to be removed. | The layout looked unfinished on tall phones, and the warning was too heavy. |
+| Favourite snackbar and haptics | Favourite feedback differed per screen and there was no consistent Undo. | I asked for one consistent snackbar with Undo and light haptics only on deliberate actions. | One `useFavouriteActions` hook gives a haptic, a snackbar and Undo for all screens. | Users need the same clear feedback everywhere. |
+| Recipe card heights | Cards in the grid had different heights because of long category names and wrapped text. | I asked for equal-height cards. | Fixed-height text area, a single "Category - Cuisine" line and a consistent image ratio. | Uneven rows looked messy. |
 
-### Critical Correction 1: Jest ESM SyntaxError Resolution with `immer` and RTK Query
-- **Initial AI Output**:  
-  When running `npm test`, the Jest test runner failed with:
-  ```
-  SyntaxError: Unexpected token 'export'
-  at E:\Foodie\node_modules\immer\dist\immer.legacy-esm.js:1727
-  ```
-  The AI had initially assumed that `jest-expo` would automatically transpile all node modules imported by `@reduxjs/toolkit`.
-- **Root Cause & Correction**:  
-  In modern Redux Toolkit releases, `immer` provides multiple bundle targets. Under Node.js in the Jest testing environment without full ESM flags, Jest attempted to parse the ES module export statements inside `immer.legacy-esm.js`.  
-  I corrected this by configuring a `moduleNameMapper` inside `jest.config.js` to explicitly route `^immer$` directly to its CommonJS build:
-  ```javascript
-  moduleNameMapper: {
-    '^immer$': require.resolve('immer'),
-    '^@/(.*)$': '<rootDir>/src/$1',
-  }
-  ```
-  This immediately resolved the syntax error and enabled all 27 automated tests across 4 test suites to execute cleanly.
+## 5. Issues found and fixed by the AI
 
-### Critical Correction 2: Per-User Favourites Isolation to Prevent Cross-Account Leaks
-- **Initial AI Output**:  
-  The AI initially generated an AsyncStorage helper that used a static key (`'foodie_favourites'`) to persist saved recipe IDs.
-- **Root Cause & Correction**:  
-  Under a static storage key, if User A (e.g. `emilys`) saved several recipes, logged out, and User B (e.g. `michaelw`) logged in on the same phone, User B would inherit User A's favourites.  
-  I updated the persistence architecture to generate dynamic user-scoped keys:
-  ```typescript
-  const getStorageKey = (userId: number | string): string => `foodie_favourites_${userId}`;
-  ```
-  Additionally, I introduced a `clearFavouritesState` action dispatched on logout so that the Redux store in-memory state is cleared immediately, guaranteeing total data isolation between accounts.
+These were not raised by me. The AI found them while working or checking its own output.
 
-### Critical Correction 3: Combining TheMealDB Name Search and Category Filtering
-- **Initial AI Output**:  
-  The initial AI code attempted to call TheMealDB using a non-existent multi-parameter URL query (`search.php?s=chicken&c=Chicken`).
-- **Root Cause & Correction**:  
-  The public free tier of TheMealDB API does not support combined category and query parameters in a single HTTP request. Calling both parameters causes TheMealDB to ignore the category or return unintended results.  
-  I re-architected the Smart Search feature so that when a category is selected, the application queries `filter.php?c={category}` and executes a debounced in-memory filter matching the recipe name using React's `useMemo`. When "All" is selected, it queries `search.php?s={query}`. This preserves full API compatibility while delivering seamless multi-criteria Smart Search.
+- The earlier login photo was a carbonara dish, which does not match the tomato theme. It was replaced with a tomato and basil pasta photo (credited in the README).
+- A drag on the carousel that ended without momentum left a flag set, so a later automatic slide change could trigger the swipe haptic. The flag is now cleared for every programmatic scroll.
+- The snackbar used a fixed offset, so it floated too high on the Recipe Details screen, which has no tab bar. The tab navigator now tells the snackbar the tab bar height.
+- `npm ci` failed with peer dependency errors. A project `.npmrc` with `legacy-peer-deps=true` was added after checking that a clean install and type check work.
+- The README had out-of-date test counts, a leftover screenshot table and an old demo outline. These were corrected.
 
----
+## 6. Student declaration
 
-### Final UI/UX Refinement Pass (AI-assisted, Claude Code)
-This pass was implemented by an AI coding assistant from a written specification. Issues the assistant found and corrected in its own work while doing so:
-- **Login photo**: the previously bundled `hero_food.jpg` turned out to be spaghetti carbonara, not tomato-based. It was replaced with a CC BY 2.0 tomato-and-basil pasta photo (credited in the README).
-- **Carousel gradient/looping**: the earlier strip-based scrim was replaced by a real `expo-linear-gradient`, and the reverse-scroll wrap was replaced by a cloned-edge-slide loop.
-- **Dependency install**: `npm install` failed with peer-dependency `ERESOLVE` conflicts (React Native 0.88 vs `@types/react`), so `--legacy-peer-deps` was used (now committed in `.npmrc`) to add `expo-haptics` and `expo-linear-gradient`.
-- **Verification limits**: type-checking, linting, Jest (69 tests) and an Android bundle export were run. No physical-device or emulator run was performed by the assistant, so haptics, animation smoothness and on-screen layout still need manual verification.
-
-## 4. Student Affirmation
-
-I affirm that I understand every line of code included in this project submission. All AI-assisted components, hooks, reducers, and tests have been thoroughly reviewed, adapted, verified, and tested to meet the IN3210 assignment specifications.
+I used AI tools to build this project and I have been open about how. I defined the requirements, directed and reviewed the work, tested the app on an Android device and recorded the demo. I read and understood the main parts of the code well enough to explain them in the demo, but I did not write every line myself and I did not personally verify every automated test result. The type check, lint, 69 Jest tests and Android bundle export were run by the AI tooling, and I ran the app on my own phone.

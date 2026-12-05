@@ -1,244 +1,170 @@
-# Foodie 🍳 · Recipe Discovery App
+# Foodie - Recipe Discovery App
 
-> **IN3210 Mobile Applications Development · Assignment 2: Build Your Own Discovery App**  
-> **Student Index**: `234110`  
-> **Repository**: [https://github.com/Kiruthiyan/Foodie](https://github.com/Kiruthiyan/Foodie)  
-> **Domain**: Food & Recipes (TheMealDB API)  
-> **Assigned Twist**: Smart Search (Debounced query + Category chips + Synchronized multi-criteria filtering)  
-> **Deadline**: 13 December 2026 at 11:59 PM Sri Lanka time  
+IN3210 Mobile Applications Development, Assignment 2: Build Your Own Discovery App
 
----
+| | |
+| :--- | :--- |
+| Student | Kiruthiyan Theivendrarasa, index 234110 |
+| Repository | https://github.com/Kiruthiyan/Foodie |
+| Demo video | [Google Drive folder](https://drive.google.com/drive/folders/1gAExyPQBdS4X7qtlYk1sCCMjw16puZvL?usp=sharing) |
+| Domain | Food & Recipes (TheMealDB) |
+| Twist | Smart Search (debounced search plus category filter chips) |
+| Bonus | Dark mode toggle that is remembered after restart |
 
-## 📱 Project Overview
+## Project Overview
 
-**Foodie** is a mobile recipe discovery application built with **React Native**, **Expo**, **TypeScript**, and **Redux Toolkit (with RTK Query)**. It connects food enthusiasts with thousands of recipes from **TheMealDB**, providing real-time debounced search, synchronized category filtering, detailed ingredient measurements, step-by-step cooking instructions, and per-user persistent favourites.
+Foodie is a recipe discovery app built with React Native (Expo) and TypeScript. Users sign in, browse recipes from TheMealDB, open a recipe to see its ingredients and instructions, and save favourites. Favourites are saved separately for each user and are still there after the app is restarted.
 
-The app uses **DummyJSON** for user authentication, storing session tokens exclusively in encrypted **Expo SecureStore**, while user favourites are persisted independently per account via **AsyncStorage**.
+Authentication uses DummyJSON. The login token is kept in Expo SecureStore, never in AsyncStorage.
 
----
+## Features
 
-## 📸 Screenshots
+- Login and Sign Up screens with inline validation, password show/hide and a loading state.
+- Real DummyJSON login, with the session restored on restart and cleared on logout.
+- Home screen with a greeting, category chips, a featured carousel (up to five recipes, auto-advances every five seconds, can be paused) and a two-column recipe grid.
+- Smart Search with a 350ms debounce, category chips, result count, empty state, retry and a reset button.
+- Recipe Details screen that receives only the recipe ID and fetches its own data (image, category, cuisine, ingredients, instructions).
+- Favourites that can be added or removed from Home, Search, Details and the Favourites tab. A snackbar confirms each change and removal has an Undo action.
+- Profile screen with name, username, email, saved recipe count, dark mode switch and sign out.
+- Dark mode that is saved and restored after restart.
+- Light haptic feedback on intentional actions only (tab change, category change, opening a recipe, favourite toggle).
 
-Captured from the running app on an Android device after the final UI/UX pass (the floating gear icon is a device overlay, not part of Foodie).
+## Screenshots
 
-| Login | Sign Up | Home (carousel + recipe grid) |
+The floating gear icon in some screenshots is a device overlay, not part of Foodie.
+
+| Login | Sign Up | Home |
 | :---: | :---: | :---: |
 | ![Login](assets/screenshots/login.jpeg) | ![Sign Up](assets/screenshots/signup.jpeg) | ![Home](assets/screenshots/home.jpeg) |
 
-| Recipe Details | Smart Search (debounced query + chips) | Favourites | Profile |
+| Recipe Details | Smart Search | Favourites | Profile |
 | :---: | :---: | :---: | :---: |
 | ![Recipe Details](assets/screenshots/details.jpeg) | ![Smart Search](assets/screenshots/smart_search.jpeg) | ![Favourites](assets/screenshots/favourites.jpeg) | ![Profile](assets/screenshots/profile.jpeg) |
 
-**Persistent Dark Mode** (toggled from Profile)
+Dark mode:
 
 | Login | Sign Up | Home | Favourites |
 | :---: | :---: | :---: | :---: |
 | ![Login dark](assets/screenshots/login_dark.jpeg) | ![Sign Up dark](assets/screenshots/signup_dark.jpeg) | ![Home dark](assets/screenshots/home_dark.jpeg) | ![Favourites dark](assets/screenshots/favourites_dark.jpeg) |
 
----
+## Demo Accounts
 
-## 🔑 Reviewer Demo Login Instructions
+| Username | Password | Name |
+| :--- | :--- | :--- |
+| `emilys` | `emilyspass` | Emily Johnson |
+| `michaelw` | `michaelwpass` | Michael Williams |
 
-Authentication is powered by the **DummyJSON Auth API** (`https://dummyjson.com/auth/login`).
+On the Login screen, open "Demo accounts" to fill these in.
 
-### Supported Demo Accounts:
-| Username | Password | User Name | Role |
-| :--- | :--- | :--- | :--- |
-| **`emilys`** | **`emilyspass`** | Emily Johnson | Standard Foodie User (Default) |
-| **`michaelw`** | **`michaelwpass`** | Michael Williams | Multi-user persistence test account |
+### Registration limitation
 
-> **⚠️ Simulated Registration Notice**:  
-> Registration triggers `POST https://dummyjson.com/users/add`. DummyJSON responds with mock account details (e.g. ID 209) but does **not** persist new accounts, so a newly registered user cannot sign in afterwards. After a successful request the user is returned to Sign In with a truthful message asking them to use a demo account. No local password store or fake login is used.
+Sign Up sends a real request to `POST https://dummyjson.com/users/add`. DummyJSON only simulates registration: it replies with a mock user but does not save the account. So a newly registered user cannot sign in afterwards. After a successful request the app returns to Login and shows a message asking the user to use a demo account. I did not add a local password store or a fake login to hide this.
 
-**Login hero photo**: "Spaghetti with a minimalist heirloom tomato and basil sauce" by naotakem, licensed [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Spaghetti_with_a_minimalist_heirloom_tomato_and_basil_sauce.jpg); bundled locally as `assets/hero_pasta.jpg`.
+## Technologies
 
----
+| Area | Library |
+| :--- | :--- |
+| App framework | React Native 0.88 with Expo SDK 58, TypeScript |
+| Navigation | React Navigation (native stack and bottom tabs) |
+| State and async | Redux Toolkit and RTK Query |
+| Secure token storage | expo-secure-store |
+| Favourites and theme storage | @react-native-async-storage/async-storage |
+| Icons | Feather (@expo/vector-icons) |
+| Gradient and haptics | expo-linear-gradient, expo-haptics |
+| Testing and linting | Jest (jest-expo), ESLint with typescript-eslint |
 
-## 🚀 Setup & Execution
+Login photo: "Spaghetti with a minimalist heirloom tomato and basil sauce" by naotakem, licensed [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Spaghetti_with_a_minimalist_heirloom_tomato_and_basil_sauce.jpg). It is bundled locally as `assets/hero_pasta.jpg`.
 
-### Prerequisites
-- Node.js (v18.x or later; verified on v24.14.0)
-- npm or yarn
+## Setup
 
-### Installation
+Requirements: Node.js 18 or later and npm.
+
 ```bash
-# Clone and navigate to project root
-cd e:/Foodie
-
-# Install exactly the locked dependencies (use `npm ci` for a reproducible install)
+git clone https://github.com/Kiruthiyan/Foodie.git
+cd Foodie
 npm ci
-```
-
-> **Install note**: a plain resolution reports peer-dependency `ERESOLVE` conflicts that come from the Expo/React Native toolchain itself (`react-native@0.88` optionally wants `@types/react@^19.2`, `jest-expo` pulls a `jest-watch-typeahead` that wants Jest 30 while the project uses Jest 29). They are not runtime issues, and fixing them would mean unrelated upgrades. The committed `.npmrc` sets `legacy-peer-deps=true`, so `npm ci` / `npm install` work as-is. `npm ci` from a clean checkout of the lockfile was verified to install and type-check.
-
-### Running the App
-```bash
-# Start the Expo development server
 npx expo start
-
-# Run on Android emulator / device
-npx expo start --android
-
-# Run on iOS simulator
-npx expo start --ios
-
-# Run in Web browser
-npx expo start --web
 ```
 
-### Running Verification & Tests
-```bash
-# Run automated Jest test suite (69 unit tests across 7 suites)
-npm test
+Press `a` for an Android emulator, or scan the QR code with Expo Go on a phone.
 
-# Run TypeScript compilation check
-npm run typecheck
+The project includes an `.npmrc` with `legacy-peer-deps=true`. Without it, npm reports peer dependency conflicts that come from the Expo and React Native packages themselves (for example `react-native@0.88` expects a newer `@types/react`, and `jest-expo` pulls a package that expects Jest 30). Fixing them would need unrelated upgrades, so I kept the setting. `npm ci` from a clean copy of the lockfile installs and type-checks correctly.
 
-# Run ESLint check
-npm run lint
-```
+## Architecture
 
----
-
-## 🏗️ Architecture & Folder Structure
-
-Foodie follows a **feature-based folder structure** that strictly decouples UI components, business logic, network APIs, and persistent storage:
+The code is split by feature. API calls, state and screens are kept in separate files.
 
 ```
-Foodie/
-├── __tests__/                      # Jest automated test suites
-│   ├── validation.test.ts          # Auth form input validation rules
-│   ├── favourites.test.ts          # Redux slice & per-user AsyncStorage tests
-│   ├── smartSearch.test.ts         # Smart Search combined filtering & edge cases
-│   ├── recipeDetails.test.ts       # MealDB ingredient parsing & formatting tests
-│   └── uxRegression.test.ts        # Auth validation/errors, carousel loop, favourite Undo, theme contrast
-├── assets/                         # Icons, splash screens, and screenshots
-├── src/
-│   ├── api/
-│   │   └── mealDbApi.ts            # RTK Query API endpoints (TheMealDB)
-│   ├── components/                 # Reusable atomic UI components
-│   │   ├── FoodieHeader.tsx        # Branded logo, title & profile avatar
-│   │   ├── RecipeCard.tsx          # Equal-height grid card + compact horizontal card
-│   │   ├── FeaturedCarousel.tsx    # Looping auto-advance carousel, real linear gradient
-│   │   ├── FavouriteButton.tsx     # Filled/outlined heart with pop animation
-│   │   ├── Snackbar.tsx            # Single centralized snackbar (Undo support)
-│   │   ├── CategoryChips.tsx       # Horizontal category selector with 'All'
-│   │   ├── SearchBar.tsx           # Debounced input with clear action
-│   │   └── States.tsx              # Loading, Error (Retry), and Empty states
-│   ├── features/
-│   │   ├── auth/                   # Authentication feature
-│   │   │   ├── authService.ts      # DummyJSON HTTP client
-│   │   │   ├── authSlice.ts        # Redux auth state & thunks
-│   │   │   ├── authStorage.ts      # Expo SecureStore token persistence
-│   │   │   ├── LoginScreen.tsx     # Sign In with validation & expandable demo accounts
-│   │   │   ├── SignUpScreen.tsx    # Registration with compact demo-mode note
-│   │   │   └── components/         # AuthScreenLayout (hero + sheet), AuthField
-│   │   ├── favourites/             # Favourites feature
-│   │   │   ├── favouritesSlice.ts  # Redux favourites state & sync
-│   │   │   ├── favouritesStorage.ts# Per-user AsyncStorage persistence
-│   │   │   ├── useFavouriteActions.ts # Toggle + haptic + snackbar + Undo (all screens)
-│   │   │   └── FavouritesScreen.tsx# Saved recipe collection & removal
-│   │   ├── profile/                # Profile & settings
-│   │   │   └── ProfileScreen.tsx   # User details, session info, and logout
-│   │   ├── recipes/                # Recipe discovery & details
-│   │   │   ├── HomeScreen.tsx      # Main feed, categories, and pull-to-refresh
-│   │   │   └── RecipeDetailsScreen.tsx # Independent ID fetch, ingredients & steps
-│   │   └── search/                 # Smart Search feature (Twist)
-│   │       └── SearchScreen.tsx    # Debounced search & combined filtering
-│   ├── navigation/
-│   │   ├── types.ts                # TypeScript strict route params
-│   │   ├── AuthNavigator.tsx       # Login & Sign Up stack
-│   │   ├── MainTabNavigator.tsx    # Bottom tabs: Home, Search, Favourites, Profile
-│   │   └── RootNavigator.tsx       # Session-gated Root Navigator
-│   ├── theme/                      # Design tokens (colors, spacing, typography)
-│   │   ├── colors.ts               # Light (tomato/basil) and neutral charcoal dark palettes
-│   │   ├── spacing.ts              # Spacing units & touch targets (>=48dp)
-│   │   └── typography.ts           # Clean font scale & weights
-│   └── utils/
-│       ├── debounce.ts             # Custom useDebounce hook (350ms delay)
-│       └── validation.ts           # Pure validation functions
-├── App.tsx                         # Provider root (Redux + SafeArea)
-├── app.json                        # Expo configuration
-├── jest.config.js                  # Jest configuration
-└── package.json
+src/
+  api/          mealDbApi.ts (RTK Query endpoints for TheMealDB)
+  components/   shared UI: RecipeCard, FeaturedCarousel, FavouriteButton, Snackbar,
+                CategoryChips, SearchBar, PrimaryButton, States (loading, error, empty)
+  features/
+    auth/       authService, authSlice, authStorage (SecureStore), Login and Sign Up screens
+    favourites/ favouritesSlice, favouritesStorage (per-user AsyncStorage), useFavouriteActions
+    profile/    ProfileScreen
+    recipes/    HomeScreen, RecipeDetailsScreen
+    search/     SearchScreen
+  navigation/   typed route params, auth stack, bottom tabs, root navigator
+  store/        Redux store and typed hooks
+  theme/        colours (light and dark), spacing, typography, ThemeContext
+  utils/        debounce, validation, haptics, useReducedMotion
+__tests__/      Jest test suites
 ```
 
----
+Navigation: `RootNavigator` shows the auth stack (Login, Sign Up) when there is no session, and otherwise the main tabs (Home, Search, Favourites, Profile) with a Recipe Details screen on top. Route params are typed in `navigation/types.ts`, and Details receives only `recipeId`.
 
-## ⚡ Why RTK Query for State Management?
+## State Management
 
-For asynchronous recipe discovery, **Redux Toolkit's RTK Query** was selected over Redux Thunks or Redux-Saga for several reasons:
+I used Redux Toolkit with RTK Query. TheMealDB data (categories, search results, category lists, recipe details) comes through RTK Query, which gives caching, `isLoading`, `isError` and `refetch` for free. This avoids writing a loading and error reducer for each request, and it means going back to a screen does not call the API again. Auth and favourites are small pieces of local state, so they use normal Redux Toolkit slices with async thunks.
 
-1. **Declarative Cache Management & De-duplication**:  
-   RTK Query automatically caches responses from TheMealDB (such as category lists and recipe search results). When a user browses between Home, Search, and Recipe Details, already fetched data is retrieved instantaneously from the cache, preventing redundant API requests and saving mobile bandwidth.
-2. **Built-in Request Lifecycle State**:  
-   RTK Query automatically provides `data`, `isLoading`, `isFetching`, `isError`, and `refetch` properties out-of-the-box, eliminating dozens of lines of repetitive boilerplate reducers for request tracking.
-3. **Optimistic Updates and Synchronization**:  
-   By combining RTK Query with Redux slices (`favouritesSlice`), local user state (favourite heart statuses) remains strictly synchronized across every screen in real-time.
+## Smart Search
 
----
+The Search screen keeps the raw text in state and passes it through `useDebounce` with a 350ms delay, so the API is not called on every key press. TheMealDB cannot filter by name and category in one request, so:
 
-## 💡 Key Decisions
+- With category "All", the debounced text calls the name search endpoint (`search.php?s=`).
+- With a category selected, the app loads that category (`filter.php?c=`) and filters the list by name on the device.
 
-> **[FOR USER REVIEW - EXPLAIN IN YOUR OWN WORDS DURING ORAL PRESENTATION/DEMO]**
+The screen shows the result count, an "Updating" indicator while waiting, an empty state when nothing matches, an error state with Retry, and a Reset button that clears both the text and the category.
 
-### Decision 1: Smart Search Architecture (Debouncing + Intersected Filtering)
-- **Problem**: Calling TheMealDB API on every keystroke causes rate limiting, UI jitter, and out-of-order response race conditions. Furthermore, TheMealDB does not provide an endpoint that simultaneously accepts both a category filter and a text query.
-- **Solution**: Implemented a custom `useDebounce` hook with a 350ms delay for user text inputs. When a category filter is active (e.g., "Chicken"), the app queries the category dataset and intersects it in-memory with the debounced query using `useMemo`. When "All" is active, it invokes the name search endpoint. If no dishes match the combined query and category, a dedicated empty state displays with a one-tap "Clear filters" action.
+## Key Decisions
 
-### Decision 2: Isolated Per-User Favourites Storage with Redux Synchronization
-- **Problem**: Favourites must persist across app relaunches, must not duplicate, and should never bleed between different user accounts on shared devices.
-- **Solution**: Developed `favouritesStorage.ts` utilizing dynamic storage keys: `foodie_favourites_${userId}`. When a user signs in, their specific saved items are loaded into the Redux `favouritesSlice`. When toggling a favourite on Home or Recipe Details, the reducer deduplicates by `idMeal` and persists asynchronously only after initialization. On logout, the in-memory favourites state is cleared, ensuring complete data privacy.
+1. **RTK Query for API data.** I chose it over plain thunks because the recipe screens all need loading, error and caching behaviour. RTK Query handles this once, so my screens stayed short and I did not repeat request-tracking code. I still used slices and thunks for login and favourites because those are not simple fetch-and-cache data.
+2. **Favourites stored per user.** I save favourites under a key that includes the user ID (`foodie_favourites_<id>`). I did this so that if two people sign in on the same phone, one does not see the other's recipes. The in-memory favourites are also cleared on logout.
+3. **One favourite action for every screen.** Home, Search, Details and Favourites all use the same `useFavouriteActions` hook. It toggles the favourite, gives one light haptic and shows one snackbar with Undo. Before this, each screen handled it differently and the feedback was inconsistent.
+4. **Smart Search filters on the device when a category is chosen.** Because the API cannot combine name and category, I filter the category list locally. This keeps the search accurate without extra API calls.
+5. **Looping carousel with cloned edge slides.** My first version scrolled backwards from the last slide to the first, which looked like a rewind. I now render the last slide before the first and the first after the last, then jump back silently after the scroll ends.
 
-### Decision 3: Resolving Bottom Navigation Responsiveness & Touch Targets
-- **Problem**: Bottom tabs on mobile apps often suffer from missed taps caused by improper safe-area inset calculations, overlapping views, or small hit boxes.
-- **Solution**: Implemented `@react-navigation/bottom-tabs` with explicit `useSafeAreaInsets` dynamic padding (`Math.max(insets.bottom, 8)`). All tab buttons, heart toggles, and filter chips are constrained to meet the minimum touch target standard of **48 dp on Android** and **44 pt on iOS**, complemented by `hitSlop` cushions for effortless single-hand thumb navigation.
+## UI/UX Principles Applied
 
-### Decision 4: One Favourite Pipeline with Haptics, Snackbar and Undo
-- **Problem**: Home, Search, Details and Favourites each dispatched the favourite toggle separately, so feedback (and the old Favourites-only Undo banner) was inconsistent.
-- **Solution**: A single `useFavouriteActions` hook performs the toggle, one light haptic, and shows one centralized snackbar. Removal offers Undo, which re-toggles a snapshot of the removed recipe (skipped if it was already re-added). A new snackbar replaces the previous one, so a stale Undo can never fire.
+- **Consistency:** colours, spacing, radii and typography come from one theme folder. All icons are Feather. Recipe cards use one reusable component with two layouts (grid for Home, horizontal for Search and Favourites).
+- **Clarity:** clear headings, readable text, validation messages under each field, and plain wording on Login and Sign Up. Text and button colours were checked for at least 4.5:1 contrast in both themes (this is covered by a Jest test).
+- **Simplicity:** each screen has one main job. I removed the extra badges, the segmented Sign In / Sign Up control and other clutter.
+- **Feedback:** loading indicators, a snackbar when a favourite is added or removed (with Undo), button press animation, and light haptics for deliberate actions only. Nothing vibrates during scrolling, typing or the automatic carousel.
+- **Affordance:** buttons, chips and cards look tappable. The selected category is filled and shows a check mark. A saved heart is filled and an unsaved heart is an outline, so state does not depend on colour alone.
+- **Accessibility:** touch targets are at least 48dp, controls have accessibility labels and states, text scales with system font size, the carousel can be paused, and the carousel and snackbar animations respect the reduced-motion setting.
 
-### Decision 5: Seamless Carousel Loop with Cloned Edge Slides
-- **Problem**: Wrapping from the last slide back to the first via a reverse scroll caused a visible rewind, and the old gradient was built from stacked strips that left visible lines.
-- **Solution**: The list renders `[last, ...items, first]`; after a scroll settles on a clone it jumps (without animation) to the real slide. The scrim is now one `expo-linear-gradient`. Timers and listeners are cleaned up on blur, background, pause, drag and unmount. Slide animation duration is the native scroll animation's, not a custom 350–450 ms timing.
+## Testing
 
----
+| Check | Result |
+| :--- | :--- |
+| `npm test` (Jest) | 69 tests passing across 7 suites |
+| `npm run typecheck` (tsc) | No errors |
+| `npm run lint` (ESLint) | No errors |
+| Android bundle export (`npx expo export --platform android`) | Completed successfully |
 
-## 🎬 3-Minute Narrated Demo Outline
+The tests cover validation rules, the auth service error handling, the favourites slice and per-user storage, Smart Search filtering, recipe detail parsing, carousel loop and timer helpers, the favourite Undo flow, and theme contrast.
 
-### Part 1: App Flow & Features (~1 Minute)
-- **0:00 - 0:20 | Login & Session**: Launch app, showcase splash, enter demo credentials (`emilys` / `emilyspass`) or expand "Demo accounts" and pick one. Show successful sign-in leading to Home with personalized greeting "Hello, Emily".
-- **0:20 - 0:35 | Recipe Discovery & Details**: Scroll through TheMealDB recipe cards on Home. Tap "Teriyaki Chicken Casserole" to navigate to Recipe Details (passing only `recipeId`). Highlight independent fetch, ingredients table with measurements, and step-by-step instructions.
-- **0:35 - 0:45 | Favourites & Restart Persistence**: Tap the floating heart button on the recipe photo. Navigate to the Favourites tab to verify the recipe appears. Explain that closing and relaunching the app preserves the saved recipe via AsyncStorage and restores the session via SecureStore.
-- **0:45 - 1:00 | Smart Search (Twist)**: Open the Search tab. Type "chicken", observe that requests are debounced, select the "Chicken" category chip, demonstrate combined results, test a no-match query ("burger" in "Chicken") showing "No recipes found", and tap "Reset" / "Clear filters".
+I also ran the app manually on an Android phone and took the screenshots above. I did not test on iOS.
 
-### Part 2: Code Walkthrough & Technical Architecture (~2 Minutes)
-- **1:00 - 1:25 | Navigation & Auth Architecture**: Walk through `src/navigation/RootNavigator.tsx` and `MainTabNavigator.tsx`, explaining route typing in `types.ts`, the separate auth stack, and token storage in `expo-secure-store`.
-- **1:25 - 1:45 | State Management & RTK Query**: Open `src/api/mealDbApi.ts` and `src/store/index.ts`. Explain why RTK Query was chosen (caching, query deduplication, auto lifecycle states) and show the endpoint definitions.
-- **1:45 - 2:05 | Smart Search Deep-Dive**: Open `src/features/search/SearchScreen.tsx` and `src/utils/debounce.ts`. Walk through the 350ms debounce hook, category chip handling, and the `useMemo` combined filter algorithm preventing race conditions.
-- **2:05 - 2:30 | Persistence & Test Suite**: Show `src/features/favourites/favouritesStorage.ts` highlighting per-user storage isolation (`foodie_favourites_${userId}`). Open terminal and run `npm test` demonstrating the 69 passing tests across 7 test suites.
+## Limitations
 
----
+- DummyJSON registration is simulated, so new accounts cannot sign in (see above).
+- TheMealDB's category list does not include the cuisine, so some cards in category results show only the category.
+- Carousel slide speed uses the native scroll animation, so I did not set an exact duration.
+- Tests cover logic and helpers. There are no component tests or end-to-end tests.
+- The Android system navigation bar is not themed separately.
 
-## 🧪 Verification & Rubric Checklist
+## Author
 
-| Criteria | Max Marks | Status | Implementation Details |
-| :--- | :---: | :---: | :--- |
-| **Authentication & Validation** | 15 | ✅ Completed | DummyJSON integration, field errors, SecureStore token storage, session restore, logout |
-| **Navigation** | 10 | ✅ Completed | Separate auth flow, typed route params, bottom tabs (Home, Search, Favourites, Profile), stack to Details |
-| **API Integration & Display** | 15 | ✅ Completed | Real TheMealDB data, recipe cards, independent Details fetch by ID, loading/error/empty states |
-| **State Management & Persistence**| 15 | ✅ Completed | Redux Toolkit + RTK Query, per-user AsyncStorage persistence, cross-screen synchronization |
-| **Twist Feature: Smart Search** | 10 | ✅ Completed | Debounced input (350ms), category chips with 'All', multi-criteria filtering, empty states |
-| **UI/UX & Responsiveness** | 10 | ✅ Completed | Warm cream / dark espresso surfaces, tomato red & basil green, Feather icons, >=48dp touch targets |
-| **Code Quality & Testing** | 15 | ✅ Completed | Strict TypeScript, feature-based folders, ESLint passing (0 errors), 69 Jest tests across 7 suites |
-| **Git History & Documentation** | 5 | ✅ Completed | Feature-based commits, comprehensive README.md, Key Decisions, AI_USAGE.md |
-| **Demo Video** | 5 | ⏳ Manual | 3-minute demo script ready; requires screen recording on device/emulator |
-| **Bonus: Persistent Dark Mode** | 5 | ✅ Completed | Profile toggle, `ThemeProvider`, React Navigation theme sync, `AsyncStorage` persistence |
-
----
-
-## 👤 Author
-- **Name**: Kiruthiyan Theivendrarasa
-- **Index Number**: `234110`
-- **Institution**: University of Moratuwa, Faculty of Information Technology
-- **Course**: IN3210 Mobile Applications Development
+Kiruthiyan Theivendrarasa, index 234110, Faculty of Information Technology, University of Moratuwa. Course: IN3210 Mobile Applications Development.
