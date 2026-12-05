@@ -1,49 +1,52 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Image,
-  ScrollView,
-  Alert,
-  Switch,
-} from 'react-native';
+import { View, Text, StyleSheet, Pressable, Image, ScrollView, Alert, Switch } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { Feather } from '@expo/vector-icons';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { logoutUser } from '../auth/authSlice';
 import { clearFavouritesState } from '../favourites/favouritesSlice';
 import { FoodieHeader } from '../../components/FoodieHeader';
+import { MainTabParamList } from '../../navigation/types';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing, layout } from '../../theme/spacing';
+import { layout } from '../../theme/spacing';
+import { haptics } from '../../utils/haptics';
+import appConfig from '../../../app.json';
 
-export const ProfileScreen: React.FC = () => {
+type Props = BottomTabScreenProps<MainTabParamList, 'ProfileTab'>;
+
+export const getInitials = (firstName?: string, lastName?: string): string => {
+  const initials = [firstName, lastName]
+    .map((n) => (n ? n.trim().charAt(0).toUpperCase() : ''))
+    .join('');
+  return initials || 'F';
+};
+
+export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
-  const favourites = useAppSelector((state) => state.favourites.items);
+  const savedCount = useAppSelector((state) => state.favourites.items.length);
   const { colors, isDark, toggleTheme } = useTheme();
   const [avatarError, setAvatarError] = useState(false);
 
   const handleLogout = () => {
-    Alert.alert(
-      'Sign Out',
-      'Are you sure you want to sign out of Foodie? Your saved recipes will remain on your account.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Sign Out',
-          style: 'destructive',
-          onPress: async () => {
-            dispatch(clearFavouritesState());
-            await dispatch(logoutUser());
-          },
+    Alert.alert('Sign out', 'Are you sure you want to sign out of Foodie?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Sign Out',
+        style: 'destructive',
+        onPress: async () => {
+          dispatch(clearFavouritesState());
+          await dispatch(logoutUser());
         },
-      ]
-    );
+      },
+    ]);
   };
 
-  const initial = user?.firstName ? user.firstName.charAt(0).toUpperCase() : 'U';
+  const fullName = user ? `${user.firstName} ${user.lastName}`.trim() : 'Foodie Member';
+  const version = appConfig.expo.version;
+
+  const rowStyle = [styles.row, { borderBottomColor: colors.border }];
 
   return (
     <SafeAreaView
@@ -52,273 +55,117 @@ export const ProfileScreen: React.FC = () => {
     >
       <FoodieHeader title="Profile" />
 
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Compact User Profile Card */}
-        <View
-          style={[
-            styles.profileCard,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.surfaceBorder,
-            },
-          ]}
-        >
-          <View style={styles.avatarContainer}>
-            {user?.image && !avatarError ? (
-              <Image
-                source={{ uri: user.image }}
-                style={[styles.avatarImage, { borderColor: colors.primaryBorder }]}
-                onError={() => setAvatarError(true)}
-              />
-            ) : (
-              <View
-                style={[
-                  styles.avatarFallback,
-                  {
-                    backgroundColor: colors.primaryLight,
-                    borderColor: colors.primaryBorder,
-                  },
-                ]}
-              >
-                <Text style={[styles.avatarInitial, { color: colors.primaryAccent }]}>
-                  {initial}
-                </Text>
-              </View>
-            )}
-          </View>
-
-          <View style={styles.profileInfo}>
-            <Text style={[styles.userName, { color: colors.textPrimary }]} numberOfLines={1}>
-              {user ? `${user.firstName} ${user.lastName}` : 'Foodie Member'}
-            </Text>
-            {user?.username ? (
-              <Text style={[styles.userUsername, { color: colors.primaryAccent }]} numberOfLines={1}>
-                @{user.username}
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.identity}>
+          {user?.image && !avatarError ? (
+            <Image
+              source={{ uri: user.image }}
+              style={[styles.avatar, { backgroundColor: colors.backgroundSecondary }]}
+              onError={() => setAvatarError(true)}
+              accessibilityLabel={`${fullName} avatar`}
+            />
+          ) : (
+            <View style={[styles.avatar, styles.avatarFallback, { backgroundColor: colors.primarySoft }]}>
+              <Text style={[styles.initials, { color: colors.primary }]}>
+                {getInitials(user?.firstName, user?.lastName)}
               </Text>
-            ) : null}
-            {user?.email ? (
-              <Text style={[styles.userEmail, { color: colors.textSecondary }]} numberOfLines={1}>
-                {user.email}
-              </Text>
-            ) : null}
-          </View>
-        </View>
-
-        {/* Saved Recipes Summary */}
-        <View
-          style={[
-            styles.summaryCard,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.surfaceBorder,
-            },
-          ]}
-        >
-          <View style={[styles.itemIconBox, { backgroundColor: colors.primarySoft }]}>
-            <Feather name="heart" size={18} color={colors.primaryAccent} />
-          </View>
-          <View style={styles.itemContent}>
-            <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>Saved Recipes</Text>
-            <Text style={[styles.itemDescription, { color: colors.textSecondary }]}>
-              Saved on this device
-            </Text>
-          </View>
-          <Text style={[styles.savedCountBadge, { color: colors.primaryAccent }]}>
-            {favourites.length}
+            </View>
+          )}
+          <Text style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
+            {fullName}
           </Text>
+          {user?.username ? (
+            <Text style={[styles.username, { color: colors.textSecondary }]} numberOfLines={1}>
+              @{user.username}
+            </Text>
+          ) : null}
+          {user?.email ? (
+            <Text style={[styles.email, { color: colors.textSecondary }]} numberOfLines={1}>
+              {user.email}
+            </Text>
+          ) : null}
         </View>
 
-        {/* Dark Mode Setting */}
-        <View
-          style={[
-            styles.groupCard,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.surfaceBorder,
-            },
-          ]}
-        >
-          <View style={styles.groupItem}>
-            <View style={[styles.itemIconBox, { backgroundColor: colors.backgroundSecondary }]}>
-              <Feather
-                name={isDark ? 'moon' : 'sun'}
-                size={18}
-                color={colors.primaryAccent}
-              />
-            </View>
-            <View style={styles.itemContent}>
-              <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>Dark Mode</Text>
-              <Text style={[styles.itemDescription, { color: colors.textSecondary }]}>
-                {isDark ? 'Dark mode enabled' : 'Light mode enabled'}
-              </Text>
-            </View>
+        <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Pressable
+            style={rowStyle}
+            onPress={() => {
+              haptics.light();
+              navigation.navigate('FavouritesTab');
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={`Saved recipes, ${savedCount}. Open favourites`}
+          >
+            <Feather name="heart" size={20} color={colors.primary} />
+            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>Saved Recipes</Text>
+            <Text style={[styles.rowValue, { color: colors.textSecondary }]}>{savedCount}</Text>
+            <Feather name="chevron-right" size={18} color={colors.textSecondary} />
+          </Pressable>
+
+          <View style={[styles.row, styles.lastRow]}>
+            <Feather name={isDark ? 'moon' : 'sun'} size={20} color={colors.primary} />
+            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>Dark Mode</Text>
             <Switch
               value={isDark}
-              onValueChange={toggleTheme}
+              onValueChange={() => {
+                haptics.light();
+                toggleTheme();
+              }}
               trackColor={{ false: colors.border, true: colors.primary }}
-              thumbColor={colors.textInverse}
-              accessibilityRole="switch"
-              accessibilityLabel="Toggle dark mode"
-              accessibilityState={{ checked: isDark }}
+              thumbColor={isDark ? colors.onPrimary : '#FFFFFF'}
+              accessibilityLabel="Dark mode"
             />
           </View>
         </View>
 
-        {/* Sign Out */}
-        <TouchableOpacity
-          style={[
-            styles.signOutButton,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.primaryBorder,
-            },
-          ]}
+        <Pressable
+          style={[styles.signOut, { borderColor: colors.error }]}
           onPress={handleLogout}
-          activeOpacity={0.85}
           accessibilityRole="button"
-          accessibilityLabel="Sign out of Foodie"
+          accessibilityLabel="Sign out"
         >
-          <Feather
-            name="log-out"
-            size={18}
-            color={colors.primaryAccent}
-            style={{ marginRight: 8 }}
-          />
-          <Text style={[styles.signOutButtonText, { color: colors.primaryAccent }]}>Sign Out</Text>
-        </TouchableOpacity>
+          <Feather name="log-out" size={18} color={colors.error} />
+          <Text style={[styles.signOutText, { color: colors.error }]}>Sign Out</Text>
+        </Pressable>
 
-        <Text style={[styles.versionLabel, { color: colors.textMuted }]}>Foodie v1.0.0</Text>
+        <Text style={[styles.version, { color: colors.textMuted }]}>Foodie v{version}</Text>
       </ScrollView>
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingHorizontal: 20,
-    paddingTop: spacing.xs,
-    paddingBottom: 32,
-    gap: spacing.lg,
-  },
-  profileCard: {
+  safeArea: { flex: 1 },
+  content: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 32 },
+  identity: { alignItems: 'center', marginBottom: 24 },
+  avatar: { width: 88, height: 88, borderRadius: 44, marginBottom: 12 },
+  avatarFallback: { alignItems: 'center', justifyContent: 'center' },
+  initials: { fontSize: 32, fontWeight: '700' },
+  name: { fontSize: 20, fontWeight: '700', letterSpacing: -0.2 },
+  username: { fontSize: 14, fontWeight: '500', marginTop: 2 },
+  email: { fontSize: 13, marginTop: 2 },
+  group: { borderWidth: 1, borderRadius: 16, overflow: 'hidden' },
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 16,
-    borderWidth: 1,
-    padding: spacing.md,
-  },
-  avatarContainer: {
-    marginRight: spacing.md,
-  },
-  avatarImage: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    borderWidth: 2,
-  },
-  avatarFallback: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarInitial: {
-    fontSize: 24,
-    fontWeight: '700',
-  },
-  profileInfo: {
-    flex: 1,
-  },
-  userName: {
-    fontSize: 19,
-    fontWeight: '700',
-    letterSpacing: -0.2,
-  },
-  userUsername: {
-    fontSize: 13,
-    fontWeight: '600',
-    marginTop: 2,
-  },
-  userEmail: {
-    fontSize: 13,
-    marginTop: 2,
-  },
-  summaryCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: 16,
-    borderWidth: 1,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-  },
-  savedCountBadge: {
-    fontSize: 20,
-    fontWeight: '700',
-    marginLeft: spacing.sm,
-  },
-  sectionGroup: {
-    gap: spacing.xs,
-  },
-  groupHeading: {
-    fontSize: 11,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.7,
-    marginLeft: 4,
-  },
-  groupCard: {
-    borderRadius: 16,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
-  groupItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    gap: 12,
     minHeight: 56,
+    paddingHorizontal: 16,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  itemIconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.md,
-  },
-  itemContent: {
-    flex: 1,
-  },
-  itemTitle: {
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  itemDescription: {
-    fontSize: 12,
-    marginTop: 2,
-  },
-  signOutButton: {
+  lastRow: { borderBottomWidth: 0 },
+  rowLabel: { flex: 1, fontSize: 15, fontWeight: '600' },
+  rowValue: { fontSize: 15, fontWeight: '600' },
+  signOut: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: layout.minTouchTarget,
-    borderRadius: 24,
+    gap: 8,
+    minHeight: layout.minTouchTarget + 4,
     borderWidth: 1.5,
+    borderRadius: 12,
+    marginTop: 24,
   },
-  signOutButtonText: {
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  versionLabel: {
-    fontSize: 12,
-    textAlign: 'center',
-  },
+  signOutText: { fontSize: 15, fontWeight: '700' },
+  version: { textAlign: 'center', fontSize: 12, marginTop: 20 },
 });

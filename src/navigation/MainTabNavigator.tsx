@@ -9,6 +9,7 @@ import { FavouritesScreen } from '../features/favourites/FavouritesScreen';
 import { ProfileScreen } from '../features/profile/ProfileScreen';
 import { MainTabParamList } from './types';
 import { useTheme } from '../theme/ThemeContext';
+import { haptics } from '../utils/haptics';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -66,6 +67,12 @@ export const MainTabNavigator: React.FC = () => {
   return (
     <Tab.Navigator
       initialRouteName="HomeTab"
+      screenListeners={({ navigation }) => ({
+        // Haptic only for an intentional press on an inactive tab.
+        tabPress: () => {
+          if (!navigation.isFocused()) haptics.light();
+        },
+      })}
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarHideOnKeyboard: Platform.OS === 'android',
