@@ -76,6 +76,13 @@ In compliance with the assignment regulations for IN3210, this document outlines
 
 ---
 
+### Final UI/UX Refinement Pass (AI-assisted, Claude Code)
+This pass was implemented by an AI coding assistant from a written specification. Issues the assistant found and corrected in its own work while doing so:
+- **Login photo**: the previously bundled `hero_food.jpg` turned out to be spaghetti carbonara, not tomato-based. It was replaced with a CC BY 2.0 tomato-and-basil pasta photo (credited in the README).
+- **Carousel gradient/looping**: the earlier strip-based scrim was replaced by a real `expo-linear-gradient`, and the reverse-scroll wrap was replaced by a cloned-edge-slide loop.
+- **Dependency install**: `npm install` failed with peer-dependency `ERESOLVE` conflicts (React Native 0.88 vs `@types/react`), so `--legacy-peer-deps` was used to add `expo-haptics` and `expo-linear-gradient`.
+- **Verification limits**: type-checking, linting, Jest (67 tests) and an Android bundle export were run. No physical-device or emulator run was performed by the assistant, so haptics, animation smoothness and on-screen layout still need manual verification.
+
 ## 4. Student Affirmation
 
 I affirm that I understand every line of code included in this project submission. All AI-assisted components, hooks, reducers, and tests have been thoroughly reviewed, adapted, verified, and tested to meet the IN3210 assignment specifications.

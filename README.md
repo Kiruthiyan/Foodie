@@ -31,7 +31,7 @@ The app uses **DummyJSON** for user authentication, storing session tokens exclu
 
 - **Dark Mode Screenshot**: *Pending device/emulator capture* (Persistent Dark Mode is implemented and toggled from the Profile screen).
 
-*(Note: Existing captures in `assets/screenshots/` reflect the initial layout. Follow the setup instructions below to capture updated light/dark device screenshots).*
+*(Note: the captures in `assets/screenshots/` were taken before the final UI/UX refinement pass (dedicated Login/Sign Up screens, charcoal dark theme, snackbar feedback). They must be re-captured on a device/emulator before submission; none were regenerated automatically).*
 
 ---
 
@@ -46,7 +46,9 @@ Authentication is powered by the **DummyJSON Auth API** (`https://dummyjson.com/
 | **`michaelw`** | **`michaelwpass`** | Michael Williams | Multi-user persistence test account |
 
 > **⚠️ Simulated Registration Notice**:  
-> In accordance with the assignment rubric and DummyJSON API specifications, registration triggers `POST https://dummyjson.com/users/add`. DummyJSON responds with mock account details (e.g. ID 209), but does not persist new accounts in its server database. The Foodie registration screen clearly notifies users of this simulation and returns them to Sign In with the supported demo accounts.
+> Registration triggers `POST https://dummyjson.com/users/add`. DummyJSON responds with mock account details (e.g. ID 209) but does **not** persist new accounts, so a newly registered user cannot sign in afterwards. The Sign Up screen states this in a compact demo-mode note, and after a successful request the user is returned to Sign In with a truthful message asking them to use a demo account. No local password store or fake login is used.
+
+**Login hero photo**: "Spaghetti with a minimalist heirloom tomato and basil sauce" by naotakem, licensed [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Spaghetti_with_a_minimalist_heirloom_tomato_and_basil_sauce.jpg); bundled locally as `assets/hero_pasta.jpg`.
 
 ---
 
@@ -82,7 +84,7 @@ npx expo start --web
 
 ### Running Verification & Tests
 ```bash
-# Run automated Jest test suite (37 unit & component tests across 6 suites)
+# Run automated Jest test suite (67 unit tests across 7 suites)
 npm test
 
 # Run TypeScript compilation check
@@ -104,14 +106,18 @@ Foodie/
 │   ├── validation.test.ts          # Auth form input validation rules
 │   ├── favourites.test.ts          # Redux slice & per-user AsyncStorage tests
 │   ├── smartSearch.test.ts         # Smart Search combined filtering & edge cases
-│   └── recipeDetails.test.ts       # MealDB ingredient parsing & formatting tests
+│   ├── recipeDetails.test.ts       # MealDB ingredient parsing & formatting tests
+│   └── uxRegression.test.ts        # Auth validation/errors, carousel loop, favourite Undo, theme contrast
 ├── assets/                         # Icons, splash screens, and screenshots
 ├── src/
 │   ├── api/
 │   │   └── mealDbApi.ts            # RTK Query API endpoints (TheMealDB)
 │   ├── components/                 # Reusable atomic UI components
 │   │   ├── FoodieHeader.tsx        # Branded logo, title & profile avatar
-│   │   ├── RecipeCard.tsx          # Card with image, tags, and favourite toggle
+│   │   ├── RecipeCard.tsx          # Equal-height grid card + compact horizontal card
+│   │   ├── FeaturedCarousel.tsx    # Looping auto-advance carousel, real linear gradient
+│   │   ├── FavouriteButton.tsx     # Filled/outlined heart with pop animation
+│   │   ├── Snackbar.tsx            # Single centralized snackbar (Undo support)
 │   │   ├── CategoryChips.tsx       # Horizontal category selector with 'All'
 │   │   ├── SearchBar.tsx           # Debounced input with clear action
 │   │   └── States.tsx              # Loading, Error (Retry), and Empty states
@@ -120,11 +126,13 @@ Foodie/
 │   │   │   ├── authService.ts      # DummyJSON HTTP client
 │   │   │   ├── authSlice.ts        # Redux auth state & thunks
 │   │   │   ├── authStorage.ts      # Expo SecureStore token persistence
-│   │   │   ├── LoginScreen.tsx     # Sign In with field validation & demo chips
-│   │   │   └── RegisterScreen.tsx  # Registration with simulation notice
+│   │   │   ├── LoginScreen.tsx     # Sign In with validation & expandable demo accounts
+│   │   │   ├── SignUpScreen.tsx    # Registration with compact demo-mode note
+│   │   │   └── components/         # AuthScreenLayout (hero + sheet), AuthField
 │   │   ├── favourites/             # Favourites feature
 │   │   │   ├── favouritesSlice.ts  # Redux favourites state & sync
 │   │   │   ├── favouritesStorage.ts# Per-user AsyncStorage persistence
+│   │   │   ├── useFavouriteActions.ts # Toggle + haptic + snackbar + Undo (all screens)
 │   │   │   └── FavouritesScreen.tsx# Saved recipe collection & removal
 │   │   ├── profile/                # Profile & settings
 │   │   │   └── ProfileScreen.tsx   # User details, session info, and logout
@@ -135,11 +143,11 @@ Foodie/
 │   │       └── SearchScreen.tsx    # Debounced search & combined filtering
 │   ├── navigation/
 │   │   ├── types.ts                # TypeScript strict route params
-│   │   ├── AuthNavigator.tsx       # Login & Register stack
+│   │   ├── AuthNavigator.tsx       # Login & Sign Up stack
 │   │   ├── MainTabNavigator.tsx    # Bottom tabs: Home, Search, Favourites, Profile
 │   │   └── RootNavigator.tsx       # Session-gated Root Navigator
 │   ├── theme/                      # Design tokens (colors, spacing, typography)
-│   │   ├── colors.ts               # Warm cream, tomato red, basil green
+│   │   ├── colors.ts               # Light (tomato/basil) and neutral charcoal dark palettes
 │   │   ├── spacing.ts              # Spacing units & touch targets (>=48dp)
 │   │   └── typography.ts           # Clean font scale & weights
 │   └── utils/
@@ -182,6 +190,14 @@ For asynchronous recipe discovery, **Redux Toolkit's RTK Query** was selected ov
 - **Problem**: Bottom tabs on mobile apps often suffer from missed taps caused by improper safe-area inset calculations, overlapping views, or small hit boxes.
 - **Solution**: Implemented `@react-navigation/bottom-tabs` with explicit `useSafeAreaInsets` dynamic padding (`Math.max(insets.bottom, 8)`). All tab buttons, heart toggles, and filter chips are constrained to meet the minimum touch target standard of **48 dp on Android** and **44 pt on iOS**, complemented by `hitSlop` cushions for effortless single-hand thumb navigation.
 
+### Decision 4: One Favourite Pipeline with Haptics, Snackbar and Undo
+- **Problem**: Home, Search, Details and Favourites each dispatched the favourite toggle separately, so feedback (and the old Favourites-only Undo banner) was inconsistent.
+- **Solution**: A single `useFavouriteActions` hook performs the toggle, one light haptic, and shows one centralized snackbar. Removal offers Undo, which re-toggles a snapshot of the removed recipe (skipped if it was already re-added). A new snackbar replaces the previous one, so a stale Undo can never fire.
+
+### Decision 5: Seamless Carousel Loop with Cloned Edge Slides
+- **Problem**: Wrapping from the last slide back to the first via a reverse scroll caused a visible rewind, and the old gradient was built from stacked strips that left visible lines.
+- **Solution**: The list renders `[last, ...items, first]`; after a scroll settles on a clone it jumps (without animation) to the real slide. The scrim is now one `expo-linear-gradient`. Timers and listeners are cleaned up on blur, background, pause, drag and unmount. Slide animation duration is the native scroll animation's, not a custom 350–450 ms timing.
+
 ---
 
 ## 🎬 3-Minute Narrated Demo Outline
@@ -210,7 +226,7 @@ For asynchronous recipe discovery, **Redux Toolkit's RTK Query** was selected ov
 | **State Management & Persistence**| 15 | ✅ Completed | Redux Toolkit + RTK Query, per-user AsyncStorage persistence, cross-screen synchronization |
 | **Twist Feature: Smart Search** | 10 | ✅ Completed | Debounced input (350ms), category chips with 'All', multi-criteria filtering, empty states |
 | **UI/UX & Responsiveness** | 10 | ✅ Completed | Warm cream / dark espresso surfaces, tomato red & basil green, Feather icons, >=48dp touch targets |
-| **Code Quality & Testing** | 15 | ✅ Completed | Strict TypeScript, feature-based folders, ESLint passing (0 errors), 37 Jest tests across 6 suites |
+| **Code Quality & Testing** | 15 | ✅ Completed | Strict TypeScript, feature-based folders, ESLint passing (0 errors), 67 Jest tests across 7 suites |
 | **Git History & Documentation** | 5 | ✅ Completed | Feature-based commits, comprehensive README.md, Key Decisions, AI_USAGE.md |
 | **Demo Video** | 5 | ⏳ Manual | 3-minute demo script ready; requires screen recording on device/emulator |
 | **Bonus: Persistent Dark Mode** | 5 | ✅ Completed | Profile toggle, `ThemeProvider`, React Navigation theme sync, `AsyncStorage` persistence |
