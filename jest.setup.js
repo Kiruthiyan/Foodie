@@ -33,3 +33,12 @@ jest.mock('@react-native-async-storage/async-storage', () => {
 jest.mock('@expo/vector-icons', () => ({
   Feather: 'Feather',
 }));
+
+// Mock Expo Haptics & Linear Gradient (native modules)
+jest.mock('expo-haptics', () => ({
+  impactAsync: jest.fn(async () => undefined),
+  notificationAsync: jest.fn(async () => undefined),
+  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy' },
+  NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
+}));
+jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));

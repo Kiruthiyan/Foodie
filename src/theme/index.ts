@@ -5,10 +5,12 @@ export interface ThemeColors {
   primarySoft: string;
   primaryLight: string;
   primaryBorder: string;
+  onPrimary: string;
 
   background: string;
   backgroundSecondary: string;
   surface: string;
+  surfaceElevated: string;
   surfaceSubtle: string;
   surfaceBorder: string;
 
@@ -27,6 +29,7 @@ export interface ThemeColors {
   accentAmber: string;
   accentAmberBg: string;
   accentAmberLight: string;
+  warning: string;
 
   danger: string;
   dangerLight: string;
@@ -36,6 +39,9 @@ export interface ThemeColors {
   errorBorder: string;
   success: string;
   successLight: string;
+  selected: string;
+  disabled: string;
+  disabledText: string;
 
   border: string;
   borderLight: string;
@@ -46,41 +52,45 @@ export interface ThemeColors {
   tabInactive: string;
   overlay: string;
   skeleton: string;
+  snackbarBackground: string;
+  snackbarText: string;
+  snackbarAction: string;
 }
 
 export const lightColors: ThemeColors = {
-  // Primary (Tomato Red - WCAG AA >= 4.5:1 with white text)
-  primary: '#C62828',
-  primaryAccent: '#C62828',
-  primaryDark: '#9E1F1F',
+  // Primary: Tomato Red (4.98:1 with white text)
+  primary: '#D32F2F',
+  primaryAccent: '#D32F2F',
+  primaryDark: '#B71C1C',
   primarySoft: '#FCE8E6',
   primaryLight: '#FCE8E6',
-  primaryBorder: '#E0D8CE',
+  primaryBorder: '#F0C4C0',
+  onPrimary: '#FFFFFF',
 
-  // Background & Surfaces (Warm Cream)
   background: '#FFF9F2',
   backgroundSecondary: '#F5EFE6',
   surface: '#FFFFFF',
+  surfaceElevated: '#FFFFFF',
   surfaceSubtle: '#FFFDF9',
-  surfaceBorder: '#E0D8CE',
+  surfaceBorder: '#E5DED6',
 
-  // Text Scale (WCAG AA >= 4.5:1)
-  textPrimary: '#211E1B',
-  textSecondary: '#625C56',
-  textMuted: '#625C56',
+  textPrimary: '#1C1C1C',
+  textSecondary: '#666666',
+  textMuted: '#666666',
   textInverse: '#FFFFFF',
-  textLink: '#C62828',
+  textLink: '#D32F2F',
 
-  // Accent & Semantic (Basil Green)
+  // Secondary: Basil Green
   accentGreen: '#387044',
-  accentGreenDark: '#387044',
+  accentGreenDark: '#2E5C38',
   accentGreenBg: '#E8F0E6',
   accentGreenLight: '#E8F0E6',
   accentGreenBorder: '#C7DEC2',
 
-  accentAmber: '#92600E',
+  accentAmber: '#8A5A00',
   accentAmberBg: '#FEF3C7',
   accentAmberLight: '#FEF3C7',
+  warning: '#8A5A00',
 
   danger: '#B91C1C',
   dangerLight: '#FEE2E2',
@@ -88,76 +98,86 @@ export const lightColors: ThemeColors = {
   error: '#B91C1C',
   errorLight: '#FEE2E2',
   errorBorder: '#FECACA',
-  success: '#287D3C',
+  success: '#2E7D32',
   successLight: '#E8F0E6',
 
-  // Borders
-  border: '#E0D8CE',
+  selected: '#D32F2F',
+  disabled: '#E5DED6',
+  disabledText: '#8A8580',
+
+  border: '#E5DED6',
   borderLight: '#F0EAE1',
 
-  // Tab Navigation
   tabBarBackground: '#FFFFFF',
-  tabBarBorder: '#E0D8CE',
-  tabActive: '#C62828',
-  tabInactive: '#625C56',
-  overlay: 'rgba(24, 22, 20, 0.42)',
+  tabBarBorder: '#E5DED6',
+  tabActive: '#D32F2F',
+  tabInactive: '#666666',
+  overlay: 'rgba(20, 20, 20, 0.40)',
   skeleton: '#EAE2D6',
+  snackbarBackground: '#1C1C1C',
+  snackbarText: '#F5F5F5',
+  snackbarAction: '#FF8A80',
 };
 
 export const darkColors: ThemeColors = {
-  // Primary (Soft Tomato Red with #181614 foreground)
-  primary: '#FF8075',
-  primaryAccent: '#FF8075',
-  primaryDark: '#E5675D',
-  primarySoft: '#482724',
-  primaryLight: '#482724',
-  primaryBorder: '#6B3B36',
+  // Primary: bright tomato on neutral charcoal (5.9:1 against #121212)
+  primary: '#FF5252',
+  primaryAccent: '#FF5252',
+  primaryDark: '#E04444',
+  primarySoft: '#3A1E1E',
+  primaryLight: '#3A1E1E',
+  primaryBorder: '#5C2A2A',
+  onPrimary: '#121212',
 
-  // Background & Surfaces
-  background: '#181614',
-  backgroundSecondary: '#201D1A',
-  surface: '#262320',
-  surfaceSubtle: '#2F2B28',
-  surfaceBorder: '#45403B',
+  background: '#121212',
+  backgroundSecondary: '#1A1A1A',
+  surface: '#1E1E1E',
+  surfaceElevated: '#252525',
+  surfaceSubtle: '#252525',
+  surfaceBorder: '#333333',
 
-  // Text Scale (WCAG AA >= 4.5:1)
-  textPrimary: '#FAF5EF',
-  textSecondary: '#C1B9B0',
-  textMuted: '#C1B9B0',
-  textInverse: '#181614',
-  textLink: '#FF8075',
+  textPrimary: '#F5F5F5',
+  textSecondary: '#B3B3B3',
+  textMuted: '#B3B3B3',
+  textInverse: '#121212',
+  textLink: '#FF5252',
 
-  // Accent & Semantic (Basil Green)
-  accentGreen: '#8BCB91',
-  accentGreenDark: '#8BCB91',
-  accentGreenBg: '#24382B',
-  accentGreenLight: '#24382B',
-  accentGreenBorder: '#355440',
+  accentGreen: '#81C784',
+  accentGreenDark: '#81C784',
+  accentGreenBg: '#1F2E21',
+  accentGreenLight: '#1F2E21',
+  accentGreenBorder: '#2F4A33',
 
-  accentAmber: '#F5C76B',
-  accentAmberBg: '#3A2E14',
-  accentAmberLight: '#3A2E14',
+  accentAmber: '#FFCA6B',
+  accentAmberBg: '#33290F',
+  accentAmberLight: '#33290F',
+  warning: '#FFCA6B',
 
-  danger: '#FCA5A5',
-  dangerLight: '#482724',
-  dangerBorder: '#7F3939',
-  error: '#FCA5A5',
-  errorLight: '#482724',
-  errorBorder: '#7F3939',
-  success: '#86D99A',
-  successLight: '#24382B',
+  danger: '#FF8A80',
+  dangerLight: '#3A1E1E',
+  dangerBorder: '#5C2A2A',
+  error: '#FF8A80',
+  errorLight: '#3A1E1E',
+  errorBorder: '#5C2A2A',
+  success: '#81C784',
+  successLight: '#1F2E21',
 
-  // Borders
-  border: '#45403B',
-  borderLight: '#332F2B',
+  selected: '#FF5252',
+  disabled: '#2A2A2A',
+  disabledText: '#8C8C8C',
 
-  // Tab Navigation
-  tabBarBackground: '#262320',
-  tabBarBorder: '#45403B',
-  tabActive: '#FF8075',
-  tabInactive: '#C1B9B0',
-  overlay: 'rgba(12, 10, 9, 0.55)',
-  skeleton: '#332F2B',
+  border: '#333333',
+  borderLight: '#2A2A2A',
+
+  tabBarBackground: '#1E1E1E',
+  tabBarBorder: '#333333',
+  tabActive: '#FF5252',
+  tabInactive: '#B3B3B3',
+  overlay: 'rgba(0, 0, 0, 0.55)',
+  skeleton: '#2A2A2A',
+  snackbarBackground: '#2E2E2E',
+  snackbarText: '#F5F5F5',
+  snackbarAction: '#FF8A80',
 };
 
 export const colors = lightColors;
