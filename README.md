@@ -19,8 +19,23 @@ The app uses **DummyJSON** for user authentication, storing session tokens exclu
 
 ## 📸 Screenshots
 
-| 1. Login & Demo Auth | 2. Home Recipe Discovery | 3. Recipe Details |
+Captured from the running app after the final UI/UX pass.
+
+| Login | Sign Up | Home |
 | :---: | :---: | :---: |
+| ![Login](assets/screenshots/login.jpeg) | ![Sign Up](assets/screenshots/signup.jpeg) | ![Home](assets/screenshots/home.jpeg) |
+
+| Smart Search | Favourites | Profile |
+| :---: | :---: | :---: |
+| ![Smart Search](assets/screenshots/smart_search.jpeg) | ![Favourites](assets/screenshots/favourites.jpeg) | ![Profile](assets/screenshots/profile.jpeg) |
+
+**Dark Mode** (persistent, toggled from Profile)
+
+| Login | Sign Up | Home | Favourites |
+| :---: | :---: | :---: | :---: |
+| ![Login dark](assets/screenshots/login_dark.jpeg) | ![Sign Up dark](assets/screenshots/signup_dark.jpeg) | ![Home dark](assets/screenshots/home_dark.jpeg) | ![Favourites dark](assets/screenshots/favourites_dark.jpeg) |
+
+---: | :---: | :---: |
 | ![Login Screen](assets/screenshots/login.png) | ![Home Feed](assets/screenshots/home.png) | ![Recipe Details](assets/screenshots/details.png) |
 | *Branded header, validation & demo accounts* | *Personalized greeting & categories* | *Independent fetch, ingredients & instructions* |
 
